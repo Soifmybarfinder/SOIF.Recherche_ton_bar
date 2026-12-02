@@ -122,7 +122,6 @@
       "mocktails",
       "spiritueux",
       "shots",
-      "cafe",
       "the",
       "planches",
       "tapas",
@@ -142,7 +141,6 @@
       "variete",
       "disco",
       "variee",
-      "chic",
       "mange_debout",
       "comptoir",
       "ascenseur",
@@ -360,7 +358,7 @@
   {
     "id": 13,
     "name": "Le Berthom",
-    "type": "Bar Ã  bières",
+    "type": "Bar à bières",
     "address": "5 Rue Boussairolles, 34000 Montpellier",
     "distance": 0.1,
     "features": [
@@ -423,7 +421,7 @@
   {
     "id": 16,
     "name": "Le Bockale",
-    "type": "Bar Ã  bières",
+    "type": "Bar à bières",
     "address": "2 Rue de la République, 34000 Montpellier",
     "distance": 0.8,
     "features": [
@@ -501,7 +499,6 @@
       "rhum",
       "gins",
       "sans_alcool",
-      "cafe",
       "carte_vins_locaux",
       "planches",
       "tapas",
@@ -674,7 +671,6 @@
       "sans_alcool",
       "mocktails",
       "spiritueux",
-      "cafe",
       "the",
       "attentionne",
       "concerts",
@@ -721,7 +717,6 @@
       "sans_alcool",
       "mocktails",
       "spiritueux",
-      "cafe",
       "the",
       "planches",
       "tapas",
@@ -765,7 +760,7 @@
   },
   {
     "id": 22,
-    "name": "Caffè¨ Panis",
+    "name": "Caffè Panis",
     "type": "Café brasserie",
     "address": "3 Pl. du marché aux fleurs, 34000 Montpellier",
     "distance": 0.4,
@@ -844,7 +839,7 @@
     "id": 32,
     "name": "Le Carolan's",
     "type": "Pub irlandais",
-    "address": "Place Saint-CÃ´me, 34000 Montpellier",
+    "address": "Place Saint-Côme, 34000 Montpellier",
     "distance": 0.2,
     "features": [
       "pub",
@@ -1001,7 +996,7 @@
     "id": 37,
     "name": "Le Club",
     "type": "Night club",
-    "address": " 5 Rue du Grand Saint-Jean, 34000 Montpellier",
+    "address": "5 Rue du Grand Saint-Jean, 34000 Montpellier",
     "distance": 0.3,
     "features": [
       "boite_club",
@@ -1493,7 +1488,6 @@
       "vins_naturels",
       "bieres_artisanales",
       "bieres_locales",
-      "cafe",
       "tapas",
       "vegan",
       "vegetarien",
@@ -1549,7 +1543,6 @@
       "rhum",
       "gins",
       "sans_alcool",
-      "cafe",
       "the",
       "planches",
       "tapas",
@@ -1608,7 +1601,6 @@
       "gins",
       "prosecco",
       "sans_alcool",
-      "cafe",
       "the",
       "midi",
       "apres_midi",
@@ -1775,7 +1767,6 @@
       "rhum",
       "gins",
       "sans_alcool",
-      "cafe",
       "the",
       "carte_vins_locaux",
       "planches",
@@ -1839,7 +1830,6 @@
       "sans_alcool",
       "mocktails",
       "spiritueux",
-      "cafe",
       "the",
       "planches",
       "tapas",
@@ -1873,7 +1863,7 @@
   {
     "id": 64,
     "name": "Le Kaleido Bar",
-    "type": "Bar Ã  cocktails",
+    "type": "Bar à cocktails",
     "address": "2 Rue Jules Latreilhe, 34000 Montpellier",
     "distance": 0.3,
     "features": [
@@ -1883,7 +1873,6 @@
       "ecusson",
       "prix_2",
       "dj_set",
-      "cafe",
       "tapas"
     ]
   },
@@ -1970,7 +1959,6 @@
       "craft",
       "sans_alcool",
       "mocktails",
-      "cafe",
       "the",
       "planches",
       "tapas",
@@ -2036,7 +2024,6 @@
       "sans_alcool",
       "mocktails",
       "shots",
-      "cafe",
       "the",
       "planches",
       "tapas",
@@ -2095,7 +2082,6 @@
       "sans_alcool",
       "mocktails",
       "spiritueux",
-      "cafe",
       "the",
       "tapas",
       "snacking",
@@ -2135,7 +2121,6 @@
       "convivial",
       "decontracte",
       "vins_naturels",
-      "cafe",
       "the",
       "carte_vins_locaux",
       "planches",
@@ -2399,7 +2384,6 @@
       "business",
       "jazz",
       "lounge_music",
-      "chic",
       "attentionne",
       "mange_debout",
       "ascenseur",
@@ -2455,7 +2439,6 @@
       "electro",
       "variete",
       "disco",
-      "chic",
       "mange_debout",
       "tables",
       "rampe"
@@ -2733,7 +2716,6 @@
       "25_35",
       "electro",
       "variee",
-      "chic",
       "canapes",
       "mange_debout",
       "tables",
@@ -2775,7 +2757,6 @@
       "gins",
       "sans_alcool",
       "shots",
-      "cafe",
       "the",
       "terrasse_ombragee",
       "18_25",
@@ -2837,7 +2818,6 @@
       "rhum",
       "gins",
       "sans_alcool",
-      "cafe",
       "the",
       "pizzas",
       "apres_midi",
@@ -2933,7 +2913,7 @@
   {
     "id": 90,
     "name": "Le Parfum",
-    "type": "Bar Ã  cocktails",
+    "type": "Bar à cocktails",
     "address": "55 Rue de la Cavalerie, 34000 Montpellier",
     "distance": 1,
     "features": [
@@ -3048,7 +3028,7 @@
   {
     "id": 94,
     "name": "Pousse Pas Mémée Dans La Vigne",
-    "type": "Bar Ã  vin",
+    "type": "Bar à vin",
     "address": "10 Rue des Étuves, 34000 Montpellier",
     "distance": 0.5,
     "features": [
@@ -3115,7 +3095,6 @@
       "bieres_artisanales",
       "craft",
       "sans_alcool",
-      "cafe",
       "terrasse_ombragee",
       "18_25",
       "etudiants",
@@ -3226,7 +3205,7 @@
   {
     "id": 97,
     "name": "Le Rhum Runner",
-    "type": "Bar Ã  rhum",
+    "type": "Bar à rhum",
     "address": "Rue des Trésoriers de France, 34000 Montpellier",
     "distance": 0.4,
     "features": [
@@ -3315,7 +3294,6 @@
       "sans_alcool",
       "mocktails",
       "spiritueux",
-      "cafe",
       "the",
       "apres_midi",
       "terrasse_ensoleillee",
@@ -3400,7 +3378,7 @@
   {
     "id": 103,
     "name": "Le Smash Bar",
-    "type": "Bar Ã  cocktails",
+    "type": "Bar à cocktails",
     "address": "Rue du Petit Saint-Jean, 34000 Montpellier",
     "distance": 0.5,
     "features": [
@@ -3415,7 +3393,7 @@
   {
     "id": 104,
     "name": "Le St Roch",
-    "type": "Bar Ã  tapas",
+    "type": "Bar à tapas",
     "address": "22 Rue du Petit Saint-Jean, 34000 Montpellier",
     "distance": 0.4,
     "features": [
@@ -3446,7 +3424,6 @@
       "gins",
       "sans_alcool",
       "spiritueux",
-      "cafe",
       "the",
       "tapas",
       "terrasse_ombragee",
@@ -3491,7 +3468,6 @@
       "whiskies",
       "rhum",
       "gins",
-      "cafe",
       "the",
       "carte_complete",
       "menus",
@@ -3547,7 +3523,6 @@
       "rhum",
       "gins",
       "sans_alcool",
-      "cafe",
       "the",
       "terrasse_ombragee",
       "18_25",
@@ -3650,7 +3625,7 @@
   {
     "id": 110,
     "name": "Le Trinque Fougasse",
-    "type": "Bar Ã  vin",
+    "type": "Bar à vin",
     "address": "1 Rue de la Galéra, 34000 Montpellier",
     "distance": 1.2,
     "features": [
@@ -3726,7 +3701,6 @@
       "lounge_music",
       "electro",
       "cours_creatifs",
-      "chic",
       "attentionne",
       "mange_debout",
       "tables",
@@ -3737,7 +3711,7 @@
   {
     "id": 114,
     "name": "Le V&B",
-    "type": "Bar Ã  bières",
+    "type": "Bar à bières",
     "address": "9 Allée du Levant, 34970 Lattes",
     "distance": 4,
     "features": [
@@ -3847,7 +3821,6 @@
       "rap",
       "variee",
       "dj_set",
-      "chic",
       "decontracte_service",
       "mange_debout",
       "plain_pied",

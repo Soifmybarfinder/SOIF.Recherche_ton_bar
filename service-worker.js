@@ -1,114 +1,30 @@
-// Service Worker pour SOIF MyBarFinder
-// Version 2.0
+// SOIF MyBarFinder — service worker
+// Réseau d'abord (toujours les données à jour), copie locale si pas de connexion.
+// Change le numéro de version à chaque grosse mise à jour.
+const CACHE = "soif-v2";
+const FILES = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-180.png", "/favicon.svg"];
 
-const CACHE_NAME = 'soif-v2.0';
-const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/app.js',
-  '/bars.json',
-  '/filters.json',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
-];
-
-// Installation du Service Worker
-self.addEventListener('install', (event) => {
-  console.log('🍺 Service Worker: Installation...');
-  
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('📦 Service Worker: Mise en cache des fichiers');
-        return cache.addAll(ASSETS_TO_CACHE);
-      })
-      .then(() => {
-        console.log('✅ Service Worker: Installation terminée');
-        return self.skipWaiting();
-      })
-      .catch((error) => {
-        console.error('❌ Service Worker: Erreur installation', error);
-      })
-  );
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
-// Activation du Service Worker
-self.addEventListener('activate', (event) => {
-  console.log('🔄 Service Worker: Activation...');
-  
-  event.waitUntil(
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
     caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames.map((cacheName) => {
-            if (cacheName !== CACHE_NAME) {
-              console.log('🗑️ Service Worker: Suppression ancien cache', cacheName);
-              return caches.delete(cacheName);
-            }
-          })
-        );
-      })
-      .then(() => {
-        console.log('✅ Service Worker: Activation terminée');
-        return self.clients.claim();
-      })
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Stratégie de cache : Network First, fallback to Cache
-self.addEventListener('fetch', (event) => {
-  // Ignorer les requêtes non-GET et les URLs externes
-  if (event.request.method !== 'GET' || 
-      !event.request.url.startsWith(self.location.origin)) {
-    return;
-  }
-
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        // Cloner la réponse car elle ne peut être consommée qu'une fois
-        const responseClone = response.clone();
-        
-        // Mettre à jour le cache avec la nouvelle réponse
-        caches.open(CACHE_NAME)
-          .then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-        
-        return response;
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
+  e.respondWith(
+    fetch(e.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        return res;
       })
-      .catch(() => {
-        // En cas d'échec réseau, utiliser le cache
-        return caches.match(event.request)
-          .then((cachedResponse) => {
-            if (cachedResponse) {
-              console.log('📦 Service Worker: Ressource depuis cache', event.request.url);
-              return cachedResponse;
-            }
-            
-            // Si pas dans le cache, retourner une page offline personnalisée
-            if (event.request.destination === 'document') {
-              return caches.match('/index.html');
-            }
-          });
-      })
+      .catch(() => caches.match(e.request).then((r) => r || caches.match("/index.html")))
   );
-});
-
-// Gestion des messages depuis l'app
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-  
-  if (event.data && event.data.type === 'CLEAR_CACHE') {
-    event.waitUntil(
-      caches.keys().then((cacheNames) => {
-        return Promise.all(
-          cacheNames.map((cacheName) => caches.delete(cacheName))
-        );
-      })
-    );
-  }
 });

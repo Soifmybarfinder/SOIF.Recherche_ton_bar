@@ -1,697 +1,507 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOIF MyBarFinder - Montpellier</title>
-
-    <!-- PWA Meta Tags -->
-    <meta name="description" content="Découvrez les meilleurs bars de Montpellier - 118 bars authentiques avec filtres avancés et Google Maps">
-    <meta name="theme-color" content="#ff006e">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="SOIF">
-    <meta name="mobile-web-app-capable" content="yes">
-
-    <!-- Manifest -->
-    <link rel="manifest" href="manifest.json">
-
-    <!-- Favicon -->
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-
-    <!-- Icons -->
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-    <link rel="apple-touch-icon" href="icon-180.png">
-
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q86SEH0EQJ"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-Q86SEH0EQJ', {
-            'page_title': 'SOIF MyBarFinder',
-            'page_location': window.location.href
-        });
-    </script>
-
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
-            background: linear-gradient(135deg, #1a0f24 0%, #2d1b3d 100%);
-            min-height: 100vh;
-            color: #fff;
-        }
-        .container { max-width: 500px; margin: 0 auto; background: #1a0f24; min-height: 100vh; }
-        .header {
-            background: linear-gradient(135deg, #4a0e4e 0%, #81236e 40%, #ab2567 70%, #ff006e 100%);
-            padding: 40px 24px 30px;
-            text-align: center;
-            position: relative;
-        }
-        .header h1 { font-size: 48px; font-weight: 200; letter-spacing: 12px; margin-bottom: 8px; }
-        .header .motto { 
-            font-size: 16px; 
-            font-weight: 600; 
-            letter-spacing: 2px; 
-            margin-bottom: 16px; 
-            color: #fff;
-            text-transform: uppercase;
-        }
-        .header p { font-size: 14px; opacity: 0.9; }
-        .back-button {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: white;
-            font-size: 20px;
-            backdrop-filter: blur(10px);
-        }
-        .back-button:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateX(-3px);
-        }
-        .back-button:active {
-            transform: translateX(-5px);
-        }
-        .content { padding: 24px; }
-        .btn-primary {
-            width: 100%; padding: 16px; background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
-            color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 16px;
-            cursor: pointer; margin-bottom: 16px; transition: transform 0.2s;
-        }
-        .btn-primary:hover { transform: translateY(-2px); }
-        .btn-secondary {
-            width: 100%; padding: 16px; background: rgba(255,255,255,0.1); color: white;
-            border: none; border-radius: 12px; font-weight: 700; font-size: 16px;
-            cursor: pointer; margin-top: 10px;
-        }
-        .btn-toggle {
-            width: 100%; padding: 16px; background: rgba(255,255,255,0.1); color: white;
-            border: none; border-radius: 12px; font-weight: 700; font-size: 14px;
-            cursor: pointer; transition: all 0.3s;
-        }
-        .btn-toggle.reset-active {
-            background: rgba(255, 107, 107, 0.3);
-            border: 1px solid rgba(255, 107, 107, 0.5);
-        }
-        .btn-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;
-        }
-        .form-group { margin-bottom: 20px; }
-        .form-label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
-        .form-input {
-            width: 100%; padding: 12px 16px; border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05);
-            color: white; font-size: 14px;
-        }
-        .form-input:focus { outline: none; border-color: #ff8e8e; }
-        .form-input::placeholder { color: rgba(255, 255, 255, 0.4); }
-        .form-input option {
-            background: #1a0f24;
-            color: white;
-            padding: 10px;
-        }
-        .form-input select {
-            background: rgba(0, 0, 0, 0.5);
-        }
-        .category { margin-bottom: 25px; }
-        .category-title {
-            font-weight: 700; font-size: 15px; margin-bottom: 12px; color: #ff8e8e;
-            padding: 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(0, 0, 0, 0.3); border-radius: 8px;
-        }
-        .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-        .filter-item {
-            display: flex; align-items: center; gap: 8px; padding: 10px;
-            background: rgba(255, 255, 255, 0.03); border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; transition: all 0.2s;
-        }
-        .filter-item:hover { background: rgba(255, 255, 255, 0.08); }
-        .filter-item.active {
-            background: rgba(255, 107, 107, 0.3); border-color: rgba(255, 107, 107, 0.5);
-        }
-        .filter-item input[type="checkbox"] { 
-            width: 18px; height: 18px; cursor: pointer; 
-        }
-        .filter-item label { font-size: 13px; cursor: pointer; flex: 1; }
-        .bar-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-            border-radius: 16px; padding: 20px; border: 1px solid rgba(255, 255, 255, 0.08);
-            margin-bottom: 16px; transition: all 0.3s; cursor: pointer;
-        }
-        .bar-card:hover {
-            transform: translateY(-4px); border-color: rgba(255, 107, 107, 0.3);
-            box-shadow: 0 12px 24px rgba(255, 107, 107, 0.15);
-        }
-        .bar-card.expanded {
-            border-color: rgba(255, 107, 107, 0.5);
-            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(255, 107, 107, 0.05));
-        }
-        .bar-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-        .bar-type { font-size: 13px; color: #ff8e8e; margin-bottom: 8px; }
-        .bar-address { font-size: 12px; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px; }
-        .bar-features { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-        .bar-features-preview { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-        .bar-features-all { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-        .bar-card.expanded .bar-features-preview { display: none; }
-        .bar-card.expanded .bar-features-all { display: flex; }
-        .feature-badge {
-            background: rgba(255, 107, 107, 0.15); color: #ff8e8e; padding: 4px 10px;
-            border-radius: 6px; font-size: 11px; font-weight: 600;
-        }
-        .expand-badge {
-            background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7); 
-            padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
-            cursor: pointer; transition: all 0.2s;
-        }
-        .expand-badge:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-        .search-input {
-            width: 100%; padding: 14px 16px; border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05);
-            color: white; font-size: 14px; margin-bottom: 20px;
-        }
-        .search-input:focus { outline: none; border-color: #ff8e8e; }
-        .search-input::placeholder { color: rgba(255, 255, 255, 0.4); }
-        .filters-search-section { margin-bottom: 20px; }
-        .filters-search-section h3 { font-size: 16px; margin-bottom: 15px; color: #ff8e8e; }
-        .search-filter-item {
-            display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
-            background: rgba(255, 255, 255, 0.03); border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; transition: all 0.2s;
-            margin: 4px; font-size: 13px; position: relative;
-        }
-        .search-filter-item:hover { background: rgba(255, 255, 255, 0.08); }
-        .search-filter-item.active {
-            background: rgba(255, 107, 107, 0.3); border-color: rgba(255, 107, 107, 0.5);
-        }
-        .notification {
-            position: fixed; top: 20px; right: 20px; padding: 14px 20px;
-            background: linear-gradient(135deg, #4ecca3, #3eb489); color: white;
-            border-radius: 12px; font-weight: 600; box-shadow: 0 8px 20px rgba(78, 204, 163, 0.4);
-            animation: slideIn 0.3s; z-index: 2000; max-width: 300px;
-        }
-        @keyframes slideIn {
-            from { transform: translateX(400px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        .btn-actions { display: flex; gap: 10px; margin-top: 15px; }
-        .btn-edit, .btn-delete {
-            flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 600;
-            cursor: pointer; font-size: 13px;
-        }
-        .btn-edit { background: rgba(78, 204, 163, 0.2); color: #4ecca3; }
-        .btn-delete { background: rgba(231, 76, 60, 0.2); color: #ff6b6b; }
-        .empty-state { text-align: center; padding: 60px 20px; color: rgba(255, 255, 255, 0.4); }
-        .selected-filters {
-            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; min-height: 40px;
-            padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03);
-        }
-        .selected-filter-tag {
-            display: flex; align-items: center; gap: 6px; padding: 6px 12px;
-            background: rgba(255, 107, 107, 0.3); border-radius: 6px; font-size: 12px; font-weight: 600;
-        }
-        .filter-remove {
-            background: none; border: none; color: white; cursor: pointer; font-size: 16px;
-            line-height: 1; padding: 0; width: 16px; height: 16px;
-        }
-        .delete-filter-btn {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            background: rgba(231, 76, 60, 0.8);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            font-size: 12px;
-            line-height: 1;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            z-index: 10;
-        }
-        .filter-item.custom:hover .delete-filter-btn,
-        .search-filter-item.custom:hover .delete-filter-btn {
-            display: flex;
-        }
-        .delete-filter-btn:hover {
-            background: rgba(231, 76, 60, 1);
-            transform: scale(1.1);
-        }
-        .add-filter-modal {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.8); z-index: 3000;
-            display: flex; align-items: center; justify-content: center;
-            padding: 20px;
-        }
-        .add-filter-modal-content {
-            background: linear-gradient(135deg, #21152f, #1a0f24);
-            border-radius: 16px; max-width: 500px; width: 100%;
-            padding: 24px; border: 2px solid rgba(255, 107, 107, 0.3);
-        }
-        .add-filter-modal h2 {
-            margin-bottom: 20px; color: #ff8e8e; font-size: 24px;
-        }
-        .filter-preview {
-            background: rgba(255, 107, 107, 0.15); color: #ff8e8e;
-            padding: 8px 12px; border-radius: 6px; font-size: 13px;
-            font-weight: 600; display: inline-block; margin-top: 10px;
-        }
-        .emoji-suggestions {
-            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
-            padding: 12px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;
-            max-height: 150px; overflow-y: auto;
-        }
-        .emoji-suggestion {
-            font-size: 24px; cursor: pointer; padding: 6px;
-            border-radius: 6px; transition: all 0.2s;
-            display: inline-flex; align-items: center; justify-content: center;
-            min-width: 36px; min-height: 36px;
-        }
-        .emoji-suggestion:hover {
-            background: rgba(255, 107, 107, 0.2);
-            transform: scale(1.15);
-        }
-        .emoji-suggestion.selected {
-            background: rgba(255, 107, 107, 0.3);
-            transform: scale(1.2);
-        }
-        .section-divider {
-            height: 1px;
-            background: rgba(255, 255, 255, 0.1);
-            margin: 30px 0;
-        }
-        #barFormContainer {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        
-        /* ============================================ */
-        /* BANDEAU STICKY DES RÉSULTATS */
-        /* ============================================ */
-        .sticky-results-banner {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(135deg, #6b46c1 0%, #9333ea 100%);
-            padding: 12px 20px;
-            box-shadow: 0 4px 20px rgba(107, 70, 193, 0.4);
-            z-index: 1000;
-            backdrop-filter: blur(10px);
-            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-            animation: slideDown 0.3s ease-out;
-        }
-        @keyframes slideDown {
-            from {
-                transform: translateY(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        .sticky-banner-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-        .results-text {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 14px;
-            font-weight: 500;
-        }
-        .results-count {
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 16px;
-            min-width: 50px;
-            text-align: center;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-        .btn-show-results {
-            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
-            color: white;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 25px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
-            white-space: nowrap;
-        }
-        .btn-show-results:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
-            background: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
-        }
-        .btn-show-results:active {
-            transform: translateY(0);
-        }
-        body {
-            padding-top: 65px;
-        }
-        
-        /* ============================================ */
-        /* BOUTON GOOGLE MAPS */
-        /* ============================================ */
-        .btn-maps {
-            background: linear-gradient(135deg, #4285f4, #34a853);
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
-            flex: 1;
-            min-width: 100px;
-        }
-        .btn-maps:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.5);
-        }
-        .btn-maps:active {
-            transform: translateY(0);
-        }
-        
-        /* ============================================ */
-        /* BANDEAU INSTALLER PWA */
-        /* ============================================ */
-        .install-pwa-banner {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 20px;
-            display: none;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-            animation: slideIn 0.3s ease-out;
-        }
-        .install-pwa-banner.show {
-            display: flex;
-        }
-        .install-pwa-content {
-            flex: 1;
-        }
-        .install-pwa-title {
-            font-weight: 700;
-            font-size: 15px;
-            margin-bottom: 4px;
-        }
-        .install-pwa-subtitle {
-            font-size: 12px;
-            opacity: 0.9;
-        }
-        .btn-install-pwa {
-            background: white;
-            color: #059669;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s;
-        }
-        .btn-install-pwa:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-        .btn-close-install {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            opacity: 0.7;
-            padding: 0;
-            width: 24px;
-            height: 24px;
-            line-height: 1;
-        }
-        .btn-close-install:hover {
-            opacity: 1;
-        }
-
-        /* ============================================ */
-        /* MODAL PWA INSTRUCTIONS */
-        /* ============================================ */
-        .install-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.85);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            animation: fadeIn 0.3s ease-out;
-            backdrop-filter: blur(5px);
-        }
-        .install-modal-content {
-            background: linear-gradient(135deg, #21152f, #1a0f24);
-            border-radius: 20px;
-            max-width: 500px;
-            width: 100%;
-            border: 2px solid rgba(255, 107, 107, 0.3);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-            animation: slideUp 0.3s ease-out;
-            color: white;
-        }
-        .install-modal-content h3 {
-            font-size: 20px;
-            font-weight: 700;
-        }
-        .install-modal-content ol,
-        .install-modal-content ul {
-            font-size: 15px;
-        }
-        .install-modal-content li {
-            color: rgba(255, 255, 255, 0.9);
-        }
-        .install-modal-content strong {
-            color: #ff8e8e;
-            font-weight: 700;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes slideUp {
-            from {
-                transform: translateY(50px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        /* Responsive */
-        @media (max-width: 480px) {
-            .sticky-results-banner {
-                padding: 10px 15px;
-            }
-            .sticky-banner-content {
-                gap: 10px;
-            }
-            .results-text {
-                font-size: 13px;
-                flex: 0 0 100%;
-                text-align: center;
-            }
-            .results-count {
-                font-size: 15px;
-                padding: 5px 14px;
-            }
-            .btn-show-results {
-                font-size: 13px;
-                padding: 7px 16px;
-                flex: 1;
-            }
-            body {
-                padding-top: 75px;
-            }
-            .install-modal-content {
-                margin: 10px;
-            }
-            .install-modal-content h3 {
-                font-size: 18px;
-            }
-            .install-modal-content ol,
-            .install-modal-content ul {
-                font-size: 14px;
-                padding-left: 15px;
-            }
-            .btn-install-pwa {
-                font-size: 12px;
-                padding: 8px 12px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c0d22">
+<title>SOIF MyBarFinder</title>
+<meta name="description" content="Trouve ton bar pour ce soir à Montpellier : 120 bars, filtres par ambiance, terrasse, accessibilité.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SOIF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: complice, nocturne, rapide — une copine qui connaît tous les bars de Montpellier
+   IDEA: une enseigne lumineuse de bar au-dessus d'une ardoise de choix
+   PICTURE: l'appli elle-même : recherche, envies du soir, cartes de bars
+   COLOUR and TYPE: aubergine profond + magenta SOIF + touche ambre ; Syne pour l'enseigne, DM Sans pour lire
+   LAYOUT: colonne téléphone, grille de cartes au-delà de 760px, filtres en tiroir */
+:root{color-scheme:dark;
+--bg:light-dark(#fbf3f6,#1c0d22);--card:light-dark(#ffffff,#2a1631);--ink:light-dark(#22101f,#fbeef4);
+--mute:light-dark(#6f5869,#c3a9bd);--line:light-dark(#ecd9e3,#3d2445);--pink:#ff006e;--pinkS:light-dark(#ffe0ee,#4a1336);
+--amber:#ffb703;--chip:light-dark(#f4e6ee,#331b3b)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+header{border-bottom:1px solid #3d2445}
+.splash{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 80% at 50% 35%,#4a1336 0%,#1c0d22 60%);color:#fbeef4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(8vh,40px) 24px max(5vh,28px);text-align:center;transition:opacity .5s}
+.splash.out{opacity:0;pointer-events:none}
+.glass{width:150px;height:230px;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 0 22px #ff006e66)}
+.glass svg{width:100%;height:100%}
+.wine{transform-origin:50% 100%;transform:scaleY(0);animation:fill 1.6s .3s ease-out forwards}
+@keyframes fill{to{transform:scaleY(1)}}
+.sp-name{font:800 64px/1 Syne,sans-serif;letter-spacing:.04em;margin:18px 0 4px;color:#fff;text-shadow:0 0 18px #ff006e,0 0 2px #ff006e}
+.sp-sub{font:700 18px Syne,sans-serif;color:#ffb703;margin:0}
+.sp-line{font-size:17px;font-style:italic;color:#f6c9dc;margin:10px 0 0}
+.sp-hint{font-size:14px;color:#c3a9bd;margin-top:14px}
+.sp-foot{font-size:14px;color:#d9b8cb;line-height:1.6}
+.sp-foot b{color:#fff}
+.load{width:120px;height:4px;border-radius:4px;background:#ffffff26;margin:16px auto 0;overflow:hidden}
+.load i{display:block;height:100%;width:0;background:#9b1b30;box-shadow:0 0 8px #c2264a;animation:load 2.6s .2s linear forwards}
+@keyframes load{to{width:100%}}
+.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:520px;margin:0 auto;background:#2a1631;border:1px solid #ff006e;border-radius:18px;padding:16px;box-shadow:0 12px 40px #000a}
+.consent p{margin:0 0 12px;font-size:15px}
+.consent .cb{display:flex;gap:8px}.consent .btn{flex:1;justify-content:center}
+@media(prefers-reduced-motion:reduce){.wine{transform:scaleY(1)}.load i{width:100%}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:#1c0d22;color:#fbeef4;padding:28px 0 22px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#ff006e55,transparent 70%);pointer-events:none}
+.brand{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font:800 clamp(44px,9vw,64px)/1 Syne,sans-serif;letter-spacing:.02em;margin:0;color:#fff;text-shadow:0 0 18px #ff006e,0 0 2px #ff006e}
+.tag{margin:6px 0 0;font-size:17px;color:#f6c9dc}
+.count{font-size:14px;color:#d9b8cb}
+.count b{color:#ffb703;font-size:20px}
+.search{position:relative;margin-top:20px}
+.search input{width:100%;height:52px;border-radius:14px;border:1px solid #4a2b52;background:#2a1631;color:#fff;padding:0 16px 0 46px;font-size:16px}
+.search input::placeholder{color:#b896ac}
+.search svg{position:absolute;left:15px;top:15px;width:22px;height:22px;stroke:#d9b8cb}
+.moods{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}
+.moods::-webkit-scrollbar{display:none}
+.mood{flex:none;height:40px;padding:0 15px;border-radius:999px;border:1px solid #4a2b52;background:transparent;color:#fbeef4;font-size:15px}
+.mood[aria-pressed=true]{background:#ff006e;border-color:#ff006e;color:#fff;font-weight:700}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:16px 0 8px}
+.tools{position:sticky;top:0;z-index:10;background:var(--bg);margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);border-bottom:1px solid transparent}
+.tools.stuck{border-bottom-color:var(--line);box-shadow:0 6px 16px #0000000f}
+@media(max-width:520px){.tools .btn{padding:0 12px}.sort{margin-left:0;flex:1 1 100%}}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
+.btn.main{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+.btn[aria-pressed=true]{background:var(--pinkS);border-color:var(--pink);color:var(--pink)}
+.badge{background:var(--pink);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;line-height:20px}
+.sort{margin-left:auto;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:15px}
+.active{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
+.pill{border:0;border-radius:999px;background:var(--pinkS);color:var(--ink);padding:5px 11px;font-size:14px}
+.pill b{color:var(--pink);margin-left:4px}
+.clear{border:0;background:none;color:var(--pink);font-weight:700;font-size:14px;padding:5px}
+.res{font-size:15px;color:var(--mute);margin:6px 0 12px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px #ff006e1f}
+.card.pick{border-color:var(--amber);box-shadow:0 0 0 3px #ffb70355}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font:700 20px/1.2 Syne,sans-serif;margin:0;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.meta{font-size:14px;color:var(--mute);margin-top:3px}
+.meta .q{color:var(--pink);font-weight:700}
+.fav{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center}
+.fav svg{width:21px;height:21px;stroke:var(--pink);fill:none;stroke-width:2}
+.fav[aria-pressed=true] svg{fill:var(--pink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border-radius:8px;padding:3px 9px;font-size:13px}
+.chip.pmr{background:#0b6e4f22;color:light-dark(#0b6e4f,#7fe0b8);font-weight:700}
+.acts{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.act{flex:1;height:44px;border-radius:10px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.act:hover{background:var(--chip)}
+.act svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--mute)}
+.empty b{display:block;font:700 22px Syne,sans-serif;color:var(--ink);margin-bottom:6px}
+.scrim{position:fixed;inset:0;background:#0009;z-index:20;display:none}
+.sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:88vh;background:var(--bg);border-radius:22px 22px 0 0;display:none;flex-direction:column}
+.open .scrim{display:block}.open .sheet.on{display:flex}
+@media(min-width:760px){.sheet{left:auto;top:0;width:440px;max-height:none;border-radius:0}}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sh h2{font:700 22px Syne,sans-serif;margin:0}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+.sb{overflow-y:auto;padding:6px 18px 18px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;font-weight:700;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .n{font-weight:500;color:var(--pink);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 14px}
+.opt{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 13px;font-size:14px}
+.opt small{color:var(--mute);margin-left:4px}
+.opt[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.opt[aria-pressed=true] small{color:#ffd6e7}
+.sf{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+.sf .btn{flex:1;justify-content:center}
+.dg{padding:4px 0 10px}.dg h3{font-size:13px;color:var(--mute);margin:12px 0 6px;font-weight:700}
+.addr{font-size:15px;margin:4px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c0d22;color:#fff;border:1px solid #ff006e;padding:11px 18px;border-radius:12px;z-index:40;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.inst{margin-top:14px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid #ffb703;background:transparent;color:#ffd77a;font-size:14px;font-weight:700}
+.inst svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.tabs button[aria-selected=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--pinkS);color:var(--pink);font-weight:800;display:grid;place-items:center}
+.lk{border:0;background:none;color:var(--mute);text-decoration:underline;padding:8px 0;font-size:14px}
+.code{width:100%;height:60px;font-size:28px;letter-spacing:.5em;text-align:center;border-radius:14px;border:1px solid var(--line);background:var(--card);margin:14px 0 8px}
+.err{color:#e5383b;font-size:14px;min-height:20px;margin:0}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:22px 0 6px;flex-wrap:wrap}
+.ahead h2{font:800 28px/1.1 Syne,sans-serif;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:800 28px/1 Syne,sans-serif}.stat span{font-size:13px;color:var(--mute)}
+.ain{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row .who{flex:1 1 200px}.row .who b{display:block}
+.warn{font-size:12px;border-radius:6px;padding:2px 7px;background:#ffb70333;color:light-dark(#8a5a00,#ffd77a);margin-right:4px}
+.sm{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.sm.del{color:#e5383b}.sm.del.sure{background:#e5383b;color:#fff;border-color:#e5383b}
+.fl{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+.fi{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.eopt{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:14px}
+.eopt[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+h3.sec{font:700 20px Syne,sans-serif;margin:26px 0 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes roll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.rolling svg{animation:roll .5s ease-out}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <button class="back-button" id="backButton">
-                ←
-            </button>
-            <h1>SOIF</h1>
-            <div class="motto">Trouve ton bar pour ce soir !</div>
-            <p><a href="mailto:soif.mybarfinder@gmail.com" style="color: white; text-decoration: none; opacity: 0.9;">soif.mybarfinder@gmail.com</a></p>
-            <p style="margin-top: 8px; font-size: 13px;">(<span id="totalBars">118</span> bars)</p>
-        </div>
-
-        <div class="content">
-            <!-- Bandeau d'installation PWA -->
-            <div class="install-pwa-banner" id="installBanner">
-                <div class="install-pwa-content">
-                    <div class="install-pwa-title">📲 Installer SOIF</div>
-                    <div class="install-pwa-subtitle" id="installSubtitle">Accès rapide depuis votre écran d'accueil</div>
-                </div>
-                <button class="btn-install-pwa" id="installBtn">Comment faire ?</button>
-                <button class="btn-close-install" id="closeInstallBtn">×</button>
-            </div>
-            
-            <!-- Section Recherche -->
-            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Rechercher par nom, type ou adresse">
-            
-            <button class="btn-primary" id="surpriseMeBtn" style="margin-bottom: 16px;">🎲 Surprends-moi !</button>
-            
-            <button class="btn-primary" id="showResultsBtn" style="margin-bottom: 20px;">
-                🔍 Voir les bars (<span id="resultCountBtn">0</span>)
-            </button>
-            
-            <div class="selected-filters" id="selectedFilters"></div>
-
-            <div class="filters-search-section" id="filtersSection">
-                <h3>Filtres disponibles</h3>
-                <div id="searchFiltersContainer"></div>
-            </div>
-
-            <button class="btn-primary" id="addFilterBtn" style="margin-bottom: 20px;">+ Ajouter un filtre personnalisé</button>
-
-            <div style="display: none;" id="resultsSection">
-                <button class="btn-secondary" id="backToFiltersBtn" style="margin-bottom: 20px;">
-                    ⬅️ Retour aux filtres
-                </button>
-                <h3 style="margin-bottom: 15px; font-size: 18px;">Bars (<span id="resultCount">0</span>)</h3>
-                <div id="searchResults"></div>
-            </div>
-
-            <!-- Section Divider -->
-            <div class="section-divider"></div>
-
-            <!-- Section Gestion -->
-            <button class="btn-primary" id="newBarBtn">+ Ajouter un nouveau bar</button>
-            
-            <div class="btn-grid">
-                <button class="btn-secondary" id="exportBtn">📥 Exporter</button>
-                <button class="btn-secondary" id="importBtn">📤 Importer</button>
-            </div>
-            <input type="file" id="fileInput" accept=".json" style="display: none;">
-            
-            <button class="btn-toggle" id="resetBtn">
-                🔄 <span id="resetBtnText">Réinitialiser</span>
-            </button>
-            
-            <!-- Formulaire d'édition/création -->
-            <div id="barFormContainer" style="display: none;">
-                <h3 style="margin-bottom: 20px; font-size: 20px;">Informations du bar</h3>
-                
-                <div class="form-group">
-                    <label class="form-label">Nom du bar *</label>
-                    <input type="text" class="form-input" id="barName" placeholder="Ex: Le Rockstore">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Type *</label>
-                    <input type="text" class="form-input" id="barType" placeholder="Ex: Bar Rock">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Adresse *</label>
-                    <input type="text" class="form-input" id="barAddress" placeholder="Ex: 20 Rue de Verdun, 34000 Montpellier">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Distance (km)</label>
-                    <input type="number" step="0.1" class="form-input" id="barDistance" placeholder="0.5">
-                </div>
-
-                <div class="filters-section">
-                    <h3 style="margin-bottom: 15px; font-size: 18px;">Caractéristiques</h3>
-                    <div id="formFiltersContainer"></div>
-                </div>
-
-                <button class="btn-primary" id="saveBtn">Enregistrer le bar</button>
-                <button class="btn-secondary" id="cancelBtn">Annuler</button>
-            </div>
-        </div>
+<div class="splash" id="splash" role="dialog" aria-label="Bienvenue sur SOIF">
+  <div></div>
+  <div>
+    <button class="glass" id="glass" aria-label="Entrer dans SOIF">
+      <svg viewBox="0 0 150 230" aria-hidden="true">
+        <defs><clipPath id="cup"><path d="M22 14h106c2 50-12 88-53 92C34 102 20 64 22 14z"/></clipPath>
+        <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2264a"/><stop offset="1" stop-color="#6d0f22"/></linearGradient></defs>
+        <g clip-path="url(#cup)"><rect class="wine" x="0" y="52" width="150" height="60" fill="url(#wg)"/></g>
+        <path d="M22 14h106c2 50-12 88-53 92C34 102 20 64 22 14z" fill="#ffffff14" stroke="#fbeef4" stroke-width="3"/>
+        <path d="M36 24c-1 22 3 42 14 56" stroke="#ffffff70" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M75 106v84" stroke="#fbeef4" stroke-width="4"/>
+        <ellipse cx="75" cy="196" rx="38" ry="9" fill="#ffffff14" stroke="#fbeef4" stroke-width="3"/>
+        <g transform="translate(112 8)"><circle r="7" fill="#ff006e"/><circle cx="-8" cy="-3" r="5" fill="#ff5c9d"/><circle cx="6" cy="-9" r="5" fill="#ff5c9d"/><circle cx="9" cy="5" r="5" fill="#ff5c9d"/><circle cx="-4" cy="9" r="5" fill="#ff5c9d"/><circle r="3.5" fill="#ffb703"/></g>
+      </svg>
+    </button>
+    <h1 class="sp-name">SOIF</h1>
+    <p class="sp-sub">My BarFinder</p>
+    <p class="sp-line">L'appli qui t'aide à trouver ton bar idéal !</p>
+    <div class="load"><i></i></div>
+    <p class="sp-hint">Touche le verre pour trinquer</p>
+  </div>
+  <div class="sp-foot">Application créée et développée par<br><b>Sophie Larmaillard</b><br>soif.mybarfinder@gmail.com · Instagram @SOIFMyBarFinder</div>
+</div>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div><h1 class="logo">SOIF</h1><p class="tag">Trouve ton bar pour ce soir, à Montpellier.</p></div>
+      <div class="count"><b id="total">0</b> bars sélectionnés</div>
     </div>
+    <label class="search"><span class="sr" hidden>Rechercher</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Un nom, un quartier, « rooftop », « jazz »…" autocomplete="off">
+    </label>
+    <div class="moods" id="moods" aria-label="Envies du soir"></div>
+    <button class="inst" id="openI"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 8v6M9 11l3 3 3-3"/></svg>Installer SOIF sur mon téléphone</button>
+  </div>
+</header>
 
-    <!-- JavaScript externe -->
-    <script src="app.js"></script>
-    <script src="pwa-instructions.js"></script>
+<main class="wrap" id="public">
+  <div class="bar tools" id="tools">
+    <button class="btn" id="openF"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtres <span class="badge" id="nF" hidden>0</span></button>
+    <button class="btn main" id="dice"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg>Surprends-moi</button>
+    <button class="btn" id="favs" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Mes favoris</button>
+    <select class="sort" id="sort" aria-label="Trier">
+      <option value="mix">Découverte (au hasard)</option>
+      <option value="near">Plus proches du centre</option>
+      <option value="az">De A à Z</option>
+      <option value="rich">Fiches les plus complètes</option>
+    </select>
+  </div>
+  <div class="active" id="active"></div>
+  <p class="res" id="res" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</main>
 
-    <!-- Service Worker Registration -->
-    <script>
-        // Enregistrement du Service Worker pour PWA
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js')
-                    .then((registration) => {
-                        console.log('✅ Service Worker enregistré avec succès:', registration.scope);
-                        
-                        // Vérifier les mises à jour toutes les heures
-                        setInterval(() => {
-                            registration.update();
-                        }, 60 * 60 * 1000);
-                    })
-                    .catch((error) => {
-                        console.error('❌ Erreur enregistrement Service Worker:', error);
-                    });
-            });
-        }
-    </script>
+<main class="wrap" id="admin" hidden>
+  <div class="ahead"><h2>Espace administrateur</h2><button class="btn" id="quitA">Quitter l'admin</button></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><button class="btn main" id="newBar">+ Ajouter un bar</button><input class="ain" id="aq" type="search" placeholder="Chercher un bar à modifier…"></div>
+  <div id="alist"></div>
+  <h3 class="sec">Publier mes modifications</h3>
+  <p class="note">Tes changements sont enregistrés sur cet appareil. Pour que tout le monde les voie : télécharge <b>bars.json</b> (ou copie-le), puis remplace le fichier sur GitHub. Vercel met le site à jour tout seul.</p>
+  <div class="bar"><button class="btn main" id="dlJson">Télécharger bars.json</button><button class="btn" id="copyJson">Copier bars.json</button><label class="btn">Importer un fichier<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn" id="revert">Revenir à la version publiée</button></div>
+  <div style="height:40px"></div>
+</main>
+
+<footer><div class="wrap">SOIF MyBarFinder — créée par Sophie Larmaillard · soif.mybarfinder@gmail.com · Instagram @SOIFMyBarFinder<br><span class="note">Distances mesurées depuis le centre-ville ; informations à vérifier auprès des établissements.</span><br><button class="lk" id="openA">Espace administrateur</button> · <button class="lk" id="cookies">Gérer les cookies</button></div></footer>
+<div class="consent" id="consent" role="dialog" aria-label="Cookies" hidden>
+  <p>SOIF utilise <b>Google Analytics</b> pour compter les visites et savoir quels filtres servent le plus. Aucune publicité, aucune revente. Tu acceptes ?</p>
+  <div class="cb"><button class="btn" id="cNo">Refuser</button><button class="btn main" id="cYes">Accepter</button></div>
+</div>
+
+<div id="layer">
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" id="fSheet" aria-label="Filtres">
+    <div class="sh"><h2>Filtres</h2><button class="x" data-close aria-label="Fermer">×</button></div>
+    <div class="sb" id="fBody"></div>
+    <div class="sf"><button class="btn" id="reset">Tout effacer</button><button class="btn main" data-close id="seeRes">Voir les bars</button></div>
+  </section>
+  <section class="sheet" id="iSheet" aria-label="Installer l'appli">
+    <div class="sh"><h2>Installer SOIF</h2><button class="x" data-close aria-label="Fermer">×</button></div>
+    <div class="sb">
+      <p>SOIF s'installe comme une vraie appli : une icône sur ton écran d'accueil, en plein écran, sans passer par un store.</p>
+      <div class="tabs" role="tablist"><button role="tab" data-os="ios">iPhone</button><button role="tab" data-os="android">Android</button></div>
+      <ol class="steps" id="osIos"><li>Ouvre soif-recherche-ton-bar.vercel.app dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut), en bas de l'écran.</li><li>Fais défiler et choisis <b>Sur l'écran d'accueil</b>.</li><li>Touche <b>Ajouter</b> : l'icône SOIF apparaît avec tes autres applis.</li></ol>
+      <ol class="steps" id="osAndroid" hidden><li>Ouvre soif-recherche-ton-bar.vercel.app dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</li><li>Confirme : l'icône SOIF apparaît avec tes autres applis.</li></ol>
+      <p class="note">L'installation se fait depuis le site SOIF, pas depuis cet aperçu.</p>
+    </div>
+  </section>
+  <section class="sheet" id="cSheet" aria-label="Code administrateur">
+    <div class="sh"><h2>Accès administrateur</h2><button class="x" data-close aria-label="Fermer">×</button></div>
+    <form class="sb" id="cForm"><label class="fl" for="code">Code d'accès</label><input class="code" id="code" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="cErr" aria-live="polite"></p><button class="btn main" style="width:100%;justify-content:center">Entrer</button></form>
+  </section>
+  <section class="sheet" id="eSheet" aria-label="Modifier un bar">
+    <div class="sh"><h2 id="eTitle">Nouveau bar</h2><button class="x" data-close aria-label="Fermer">×</button></div>
+    <div class="sb">
+      <label class="fl" for="eName">Nom du bar *</label><input class="fi" id="eName" placeholder="Le Rockstore">
+      <label class="fl" for="eType">Type *</label><input class="fi" id="eType" placeholder="Bar rock">
+      <label class="fl" for="eAddr">Adresse *</label><input class="fi" id="eAddr" placeholder="20 Rue de Verdun, 34000 Montpellier">
+      <label class="fl" for="eDist">Distance du centre (km)</label><input class="fi" id="eDist" type="number" step="0.1" min="0" inputmode="decimal">
+      <p class="err" id="eErr"></p>
+      <div id="eTags"></div>
+    </div>
+    <div class="sf"><button class="btn" data-close>Annuler</button><button class="btn main" id="eSave">Enregistrer</button></div>
+  </section>
+  <section class="sheet" id="dSheet" aria-label="Fiche du bar">
+    <div class="sh"><h2 id="dName"></h2><button class="x" data-close aria-label="Fermer">×</button></div>
+    <div class="sb" id="dBody"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const RAW = [[1,"Les 3 Singes","Bar concert","Rue des étuves, 34000 Montpellier",0.4,["ecusson","festif","alternatif","rock","concerts","prix_2"]],[2,"Le Alhambra Taberna","Bar latino","Rue Alexandre Cabanel, 34000 Montpellier",0.3,["bar_bieres","festif","ecusson","dancefloor","latino","bar_cocktails","prix_2"]],[3,"L'Antirouille","Bar concert / Club","12 Rue Anatole-France, 34000 Montpellier",0.8,["indie","concerts","alternatif","ecusson","festif","rock","boite_club","techno","electro","climatise","vins_naturels","decontracte","dj_set","underground","cocktails_signature","bieres_artisanales","billard","shots","prix_2"]],[4,"Aperture","Bar à cocktails","2 Rue des Trésoriers de la Bourse, 34000 Montpellier",0.3,["ecusson","bar_cocktails","cocktails_signature","chic","tendance","galerie_art","romantique","couples","intime","prix_2","calme_sonore","vins_naturels"]],[5,"L'Arbre Blanc","Bar rooftop","Avenue Raymond Dugrand, 34000 Montpellier",1.2,["terrasse","parking","afterwork","happy_hour","bar_cocktails","rooftop","cafe","bar_dansant","rives_lez","prix_2","couples","groupe_petit","groupe_moyen","evenements_prives","afterwork_parfait","anniversaire","rendez_vous","le_sunset","modere","anime_sonore","vue_ville","tendance","anime","branche","chic","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","shots","the","planches","tapas","vegetarien","snacking","apres_midi","soir","terrasse_ensoleillee","25_35","35_50","50_plus","tous_ages","business","pop","lounge_music","electro","variete","disco","variee","mange_debout","comptoir","ascenseur","toilettes_pmr"]],[6,"L'Australian Café","Pub australien","108 Rue de Rhodes, 34000 Montpellier",1.3,["rives_lez","pub","bar_bieres","sport_tv","ecusson","brunch","prix_2"]],[7,"Un Bar et Jivay","Bar microbrasserie","Square de la Babote, 34000 Montpellier",0.6,["ecusson","comedie","bar_bieres","pub","brasserie","guinguette","tendance","festif","anime","convivial","branche","decontracte","underground","terrasse","afterwork","happy_hour","modere","anime_sonore","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","afterwork_parfait","anniversaire","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","sans_alcool","shots","cafe","the","planches","burgers","brunch","snacking","apres_midi","terrasse_ensoleillee","18_25","25_35","tous_ages","rock","pop","karaoke","cours_de_brassage","decontracte_service","amical","flechettes","mange_debout","tables","plain_pied","prix_2"]],[8,"Barberousse","Pub pirate","6 Rue Boussairolles, 34000 Montpellier",0.4,["ecusson","comedie","pub","speakeasy","bar_dansant","festif","anime","convivial","branche","terrasse","happy_hour","anime_sonore","tres_bruyant","groupe_petit","groupe_moyen","groupe_grand","anniversaire","craft","whiskies","rhum","gins","shots","25_35","35_50","50_plus","tous_ages","etudiants","rock","pop","variete","disco","variee","decontracte_service","au_comptoir","mange_debout","decoration_vintage","prix_2"]],[9,"La Barbote","Bar microbrasserie","1 Rue des Deux Ponts, 34000 Montpellier",2.5,["bar_bieres","terrasse_ensoleillee","jardin","calme","vue_ville","prix_2"]],[10,"Le Barri","Bar","4 Boulevard Louis Blanc, 34000 Montpellier",0.5,["terrasse","bar_cocktails","ecusson","prix_2","groupe_petit","groupe_moyen","afterwork_parfait","modere","anime_sonore","karaoke","open_mic","dj_set","concerts","galerie_art","tendance","festif","anime","convivial","branche","cocktails_signature","bieres_artisanales","18_25","25_35","etudiants","electro","decontracte_service","amical","tables","plain_pied"]],[11,"The Beehive","Pub","15 Rue du Plan d'Agde, 34000 Montpellier",0.4,["pub","bar_bieres","ecusson","convivial","terrasse","prix_2"]],[12,"Le BelAmour","Bar restaurant","1 Rue Louis Lumière, 34970 Lattes",3.5,["lattes","terrasse","bar_vins","tapas","romantique","prix_2"]],[13,"Le Berthom","Bar à bières","5 Rue Boussairolles, 34000 Montpellier",0.1,["bar_bieres","bieres_artisanales","ecusson","convivial","planches","prix_2"]],[14,"Le Black Out","Bar rock","6 Rue de la Vieille Intendance, 34000 Montpellier",0.6,["rock","concerts","underground","ecusson","festif","stand_up","comptoir","tous_ages","wifi","bar_bieres","scene_ouverte","festif_ambiance","decontracte","karaoke","vins_naturels","terrasse_ombragee","happy_hour","climatise","cocktails_signature","anime","bieres_artisanales","shots","bancs","prix_2"]],[15,"The Black Sheep","Pub alternatif","21 Boulevard Louis Blanc, 34000 Montpellier",1,["concerts","bar_bieres","alternatif","beaux_arts","pub","prix_2"]],[16,"Le Bockale","Bar à bières","2 Rue de la République, 34000 Montpellier",0.8,["bar_bieres","bieres_artisanales","convivial","terrasse","prix_2"]],[17,"Le Bonsoir","Bar lounge","6 Rue de la Croix d'Or, 34000 Montpellier",0.4,["lounge","bar_cocktails","ecusson","cosy","romantique","prix_2"]],[18,"Le Boum Boum","Bar dansant","Lattes, 34970",3.5,["boite_club","dancefloor","festif","lattes","bar_cocktails","prix_2"]],[19,"Le Broc Café","Café bar","2 Bd Henri IV, 34000 Montpellier",0.8,["terrasse","afterwork","happy_hour","bar_bieres","bar_cocktails","brasserie","cafe","ecusson","prix_2","couples","groupe_petit","groupe_moyen","afterwork_parfait","rendez_vous","modere","anime_sonore","tres_bruyant","stand_up","vue_ville","tendance","calme","anime","convivial","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","sans_alcool","carte_vins_locaux","planches","tapas","vegetarien","burgers","carte_complete","menus","brunch","snacking","matin","midi","apres_midi","soir","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","etudiants","electro","decontracte_service","rapide","tables","plain_pied"]],[20,"Burger'n'Co","Resto-bar","1 Rue Vanneau, 34000 Montpellier",0.8,["gare","brasserie","bieres_locales","burgers","concerts","convivial","decontracte","groupe_moyen","afterwork","prix_1","modere"]],[21,"Le Burnoutbar","Bar e-sport","60 Bis Avenue du Pont Juvénal, 34000 Montpellier",1.8,["jeux","bar_cocktails","antigone","convivial","jeux_societe","prix_2"]],[23,"Café de la panacée","Café restaurant","14 rue de l'école de Pharmacie, 34000 Montpellier",0.3,["terrasse","happy_hour","ecusson","brasserie","decontracte","convivial","dj_set","cosy","calme","tendance","afterwork_ambiance","branche","tables","climatise","sans_alcool","jardin","vins_naturels","terrasse_ombragee","tapas","terrasse_ensoleillee","cocktails_signature","ascenseur","menus","rampe_acces","bieres_artisanales","bancs","prix_2"]],[24,"Le Café Joseph","Brasserie","Place Jean Jaurès, 34000 Montpellier",0.3,["terrasse","bar_cocktails","ecusson","brasserie","branche","prix_2"]],[25,"Le Café Joyeux","Café solidaire","Place Alexandre Laissac, 34000 Montpellier",0.1,["cafe","terrasse","convivial","brunch","prix_2"]],[26,"Le Café Jules","Brasserie","2 Place de la Comédie, 34000 Montpellier",0.1,["terrasse","comedie","cafe","brasserie","branche","vue_ville","prix_2"]],[27,"Le Café Latitude","Café culturel","Rue de la Méditerranée, 34000 Montpellier",1.5,["cafe","cosy","tendance","romantique","calme","convivial","terrasse","calme_sonore","couples","groupe_petit","solo","rendez_vous","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","the","attentionne","concerts","alternatif","prix_2"]],[28,"Le Café Paume","Café bar","Boulevard du Jeu de Paume, 34000 Montpellier",0.3,["cafe","terrasse","ecusson","calme","wifi","prix_2"]],[29,"Café Pitot","Café bar","2 Place d'Aviler, 34000 Montpellier",1.2,["cafe","cosy","calme","terrasse","wifi","cocktails_signature","vins_naturels","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","the","planches","tapas","vegetarien","snacking","matin","midi","apres_midi","soir","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","etudiants","business","electro","parfait_pour_le_sunset","mange_debout","tables","poufs","plain_pied","prix_2"]],[30,"Le Café Riche","Brasserie historique","8 Place de la Comédie, 34000 Montpellier",0.1,["terrasse","comedie","cafe","brasserie","decoration_vintage","prix_2"]],[22,"Caffè Panis","Café brasserie","3 Pl. du marché aux fleurs, 34000 Montpellier",0.4,["terrasse","ecusson","brasserie","cafe","decontracte","calme","prix_2"]],[120,"La CAHUTE","Bar à bière","37 Av. de la Justice de Castelnau, 34090 Montpellier",2,["terrasse","afterwork","happy_hour","bar_bieres","hopitaux_fac","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","afterwork_parfait","anniversaire","calme_sonore","modere","anime_sonore","quiz","festif","anime","bieres_artisanales","bieres_locales","craft","planches","tapas","burgers","snacking","terrasse_ombragee","18_25","25_35","35_50","tous_ages","rock","variee","decontracte_service","amical","mange_debout","tables","plain_pied"]],[31,"Chez Canaille","Bar restaurant","5 Place du Petit Scel, 34000 Montpellier",0.3,["bar_vins","tapas","terrasse","convivial","cosy","prix_2"]],[32,"Le Carolan's","Pub irlandais","Place Saint-Côme, 34000 Montpellier",0.2,["pub","bar_bieres","comedie","sport_tv","convivial","prix_2"]],[33,"La Casa Cubana","Bar latino","2 Place de la Chapelle, 34000 Montpellier",0.6,["bar_cocktails","latino","dancefloor","ecusson","festif","prix_2"]],[119,"Le castellane","Bar Pub","3 place Castellane",0.5,["afterwork","happy_hour","bar_cocktails","pub","bar_dansant","ecusson","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","afterwork_parfait","anniversaire","modere","anime_sonore","flechettes","tendance","festif","anime","branche","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","shots","planches","tapas","snacking","25_35","35_50","50_plus","tous_ages","variee","decontracte_service","au_comptoir","mange_debout","comptoir","plain_pied"]],[34,"La Chistera","Pub","2 Bis Rue d'Obilion, 34000 Montpellier",0.1,["afterwork","tv","happy_hour","bar_bieres","pub","sport_tv","comedie","prix_2","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","afterwork_parfait","anniversaire","calme_sonore","modere","anime_sonore","karaoke","retransmissions","convivial","bieres_artisanales","carte_complete","menus","25_35","35_50","50_plus","tous_ages","pop","electro","variete","disco","decontracte_service","tables","comptoir"]],[35,"La Cigale","Bar brasserie","7 Boulevard des Arceaux, 34000 Montpellier",0.6,["brasserie","terrasse","comedie","cafe","vue_ville","prix_2"]],[36,"Le Clandestin","Bar speakeasy","18 Rue de la Valfrère, 34000 Montpellier",0.3,["speakeasy","bar_cocktails","ecusson","chic","cosy","prix_2"]],[37,"Le Club","Night club","5 Rue du Grand Saint-Jean, 34000 Montpellier",0.3,["boite_club","cocktails_signature","chic","ecusson","speakeasy","cosy","prix_2"]],[38,"Le Comptoir Bassin Jacques Cœur","Bar à vins","180 Rue de Galata, 34000 Montpellier",2.1,["port_marianne","bar_vins","lounge","vins_naturels","tapas","happy_hour","concerts","tendance","convivial","couples","le_sunset","prix_2","terrasse","soirees_musicales","dj_set","terrasse_ensoleillee","vue_degagee","modere"]],[39,"Le Comptoir de l'Arc","Café bar","1 Place Lacanourgue, 34000 Montpellier",0.9,["terrasse","ecusson","cafe","vue_ville","calme","prix_2"]],[40,"The Copperbar","Pub moderne","6 Rue de l'Université, 34000 Montpellier",0.6,["pub","ecusson","prix_2","groupe_petit","afterwork_parfait","rendez_vous","calme_sonore","cosy","calme","convivial","branche","decontracte","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","sans_alcool","mocktails","spiritueux","cafe","the","snacking","apres_midi","terrasse_ensoleillee","18_25","25_35","etudiants","rock","decontracte_service","amical","tables"]],[41,"Les Coulisses","Bar lounge","3-9 Rue Copé Cambes, 34000 Montpellier",0.3,["lounge","bar_cocktails","ecusson","cosy","chic","prix_2"]],[42,"Le Coyot Bar","Bar américain","1348 Avenue de la Mer Raymond Dugrand, 34000 Montpellier",1.5,["bar_cocktails","terrasse","port_marianne","festif","burgers","prix_2"]],[43,"Le Cubanito","Bar latino","13 Rue de Verdun, 34000 Montpellier",0.8,["latino","bar_cocktails","ecusson","festif","dancefloor","prix_2"]],[44,"Le Discopathe","Bar disco","28 Rue du Faubourg du Courreau, 34000 Montpellier",0.9,["terrasse","afterwork","bar_bieres","bar_vins","ecusson","figuerolles","prix_2","groupe_petit","groupe_moyen","modere","anime_sonore","dj_set","galerie_art","tendance","festif","anime","branche","decontracte","cocktails_signature","vins_naturels","bieres_artisanales","bieres_locales","craft","sans_alcool","mocktails","carte_vins_locaux","snacking","terrasse_ensoleillee","18_25","25_35","rock","electro","hip_hop","variee","decontracte_service","amical","bancs","plain_pied","toilettes_pmr"]],[45,"La Distillerie","Bar à rhum","67 Rue de l'Aiguillerie, 34000 Montpellier",0.6,["afterwork","happy_hour","bar_bieres","ecusson","prix_2","groupe_petit","afterwork_parfait","convivial","branche","bieres_artisanales","bieres_locales","rhum","shots","terrasse_ombragee","18_25","25_35","etudiants","decontracte_service","mange_debout","comptoir"]],[48,"Le Dôme","Bar élégant","2 Rue du Grand Saint-Jean, 34000 Montpellier",0.3,["bar_cocktails","ecusson","lounge","chic","tendance","prix_2"]],[46,"Le Drapeau Rouge","Bar alternatif","53 Rue du Faubourg Boutonnet, 34000 Montpellier",1.3,["alternatif","concerts","boutonnet","underground","convivial","familial","plain_pied","terrasse","craft","bar_bieres","branche","burgers","sans_alcool","vins_naturels","amical","decontracte","vegetarien","terrasse_ensoleillee","cocktails_signature","anime","menus","bieres_artisanales","rock","prix_2"]],[47,"La Dune","Club","Palavas-les-Flots, 34250",12,["boite_club","plage","prix_2","dj_set","vue_mer","festif","cocktails_signature","terrasse_ensoleillee"]],[49,"Les Enfants Rouges","Bar restaurant","3 Plan Duché, 34000 Montpellier",0.5,["ecusson","bar_cocktails","tapas","terrasse","branche","prix_2"]],[50,"Le Fitzpatrick's","Pub irlandais","9 Place Saint-Côme, 34000 Montpellier",0.2,["terrasse","afterwork","tv","happy_hour","bar_bieres","pub","sport_tv","ecusson","comedie","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","afterwork_parfait","calme_sonore","modere","anime_sonore","flechettes","anime","convivial","bieres_artisanales","craft","apres_midi","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","au_comptoir"]],[51,"Le Fizz","Club","4 Rue Cauzit, 34000 Montpellier",0.9,["boite_club","prix_2","dj_set","dancefloor","festif","cocktails_signature","electro","rap","variee"]],[52,"Les Frères Poulards","Resto-bar","Rue du Faubourg du Courreau, 34000 Montpellier",0.6,["terrasse","afterwork","brasserie","ecusson","prix_1","couples","groupe_petit","afterwork_parfait","rendez_vous","calme_sonore","modere","convivial","decontracte","bieres_artisanales","craft","whiskies","rhum","gins","sans_alcool","cafe","the","carte_vins_locaux","carte_complete","menus","midi","apres_midi","terrasse_ensoleillee","25_35","35_50","decontracte_service","tables"]],[53,"La Fumerie","Bar lounge","8 Rue de l'Aiguillerie, 34000 Montpellier",0.5,["bar_cocktails","bar_dansant","ecusson","prix_2","karaoke","tendance","festif","anime","branche","18_25","25_35","etudiants","variee","decontracte_service"]],[54,"Les Garçons","Bar","15 Rue des Sœurs Noires, 34000 Montpellier",0.6,["terrasse","afterwork","happy_hour","bar_cocktails","ecusson","prix_2","couples","groupe_petit","rendez_vous","modere","anime_sonore","anime","convivial","branche","decontracte","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","sans_alcool","mocktails","planches","snacking","terrasse_ombragee","18_25","25_35","electro","decontracte_service","mange_debout"]],[55,"Le Gazette Café","Café culturel","6 Rue Levat, 34000 Montpellier",1.1,["afterwork","happy_hour","bar_bieres","cafe","gare","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","afterwork_parfait","anniversaire","solo","rendez_vous","modere","anime_sonore","stand_up","concerts","cosy","tendance","convivial","cocktails_signature","vins_naturels","bieres_artisanales","bieres_locales","tapas","vegan","vegetarien","burgers","menus","canapes","tables","plain_pied"]],[56,"Halle Tropisme","Bar culturel","121 Rue Fontcouverte, 34000 Montpellier",3,["terrasse","parking","afterwork","happy_hour","bar_bieres","guinguette","cafe","figuerolles","prix_2","couples","famille_enfants","groupe_petit","groupe_moyen","groupe_grand","afterwork_parfait","le_sunset","modere","anime_sonore","karaoke","open_mic","dj_set","concerts","cours_creatifs","petanque","tendance","festif","anime","convivial","branche","decontracte","underground","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","sans_alcool","the","planches","tapas","vegetarien","burgers","pizzas","snacking","midi","apres_midi","soir","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","etudiants","rock","pop","electro","hip_hop","indie","metal","disco","rap","variee","decontracte_service","amical","mange_debout","tables","plain_pied","toilettes_pmr"]],[57,"Halles Laissac","Bar","Arrêt observatoire Halles Laissac",0,["ecusson","cafe","calme","convivial","terrasse","afterwork","anime_sonore","couples","famille_enfants","groupe_petit","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","the","midi","apres_midi","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","etudiants","business","decontracte_service","amical","rapide","tables","comptoir","plain_pied","prix_2"]],[58,"Le Hart's","bar à cocktails","7 rue des trésoriers de la bourse, 34000 Montpellier",0.4,["bar_cocktails","ecusson","prix_2","couples","groupe_petit","rendez_vous","calme_sonore","modere","calme","convivial","cocktails_signature","vins_naturels","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","sans_alcool","mocktails","spiritueux","cafe","the","carte_vins_locaux","planches","tapas","carte_complete","menus","snacking","terrasse_ombragee","25_35","35_50","decontracte_service","tables"]],[59,"Le Hopulus Brewpub","Brasserie artisanale","8 Rue Collot, 34000 Montpellier",0.1,["brasserie","bieres_artisanales","comedie","planches","snacking","prix_2"]],[60,"Hossegor Bar","Bar","8 Rue de la Petite Loge, 34000 Montpellier",0.3,["bar_cocktails","festif","disco","comedie","decontracte","prix_2"]],[61,"The Invader","Bar geek","34 Rue de l'Université, 34000 Montpellier",0.5,["terrasse","afterwork","bar_bieres","bar_cocktails","speakeasy","ecusson","prix_2","groupe_petit","groupe_moyen","evenements_prives","anniversaire","rendez_vous","modere","quiz","jeux_video","jeux","tendance","convivial","branche","alternatif","underground","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","sans_alcool","apres_midi","terrasse_ensoleillee","18_25","25_35","rock","electro","decontracte_service","tables","plain_pied","toilettes_pmr"]],[62,"La Jalade","Bar nature","10 Rue de la Jalade, 34000 Montpellier",2,["terrasse","parking","cafe","hopitaux_fac","prix_2","couples","groupe_petit","groupe_moyen","rendez_vous","calme_sonore","jardin","cosy","calme","decontracte","craft","whiskies","rhum","gins","sans_alcool","the","carte_vins_locaux","planches","tapas","carte_complete","menus","snacking","terrasse_ombragee","25_35","35_50","50_plus","tous_ages","business","decontracte_service","amical","tables"]],[63,"Le Jost","Bar lounge","8 Rue du Faubourg de la Saunerie, 34000 Montpellier",0.7,["terrasse","afterwork","happy_hour","bar_bieres","bar_cocktails","rooftop","lounge","cafe","gare","prix_2","couples","groupe_petit","groupe_moyen","evenements_prives","afterwork_parfait","anniversaire","solo","rendez_vous","le_sunset","calme_sonore","modere","anime_sonore","parfait_pour_le_sunset","cosy","tendance","anime","branche","cocktails_signature","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","the","planches","tapas","carte_complete","menus","brunch","snacking","apres_midi","soir","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","business","lounge_music","electro","variete","variee","decontracte_service","canapes","mange_debout","tables","comptoir","plain_pied","ascenseur","toilettes_pmr"]],[64,"Le Kaleido Bar","Bar à cocktails","2 Rue Jules Latreilhe, 34000 Montpellier",0.3,["terrasse","bar_cocktails","cafe","ecusson","prix_2","dj_set","tapas"]],[65,"Katfys","Pub-brasserie","78 Rue de Galata, 34000 Montpellier",2,["terrasse","afterwork","happy_hour","pub","brasserie","port_marianne","prix_2","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","afterwork_parfait","anniversaire","modere","anime_sonore","karaoke","concerts","vue_degagee","convivial","decontracte","cocktails_signature","bieres_artisanales","craft","rhum","sans_alcool","mocktails","planches","carte_complete","menus","snacking","terrasse_ombragee","25_35","35_50","50_plus","tous_ages","variete","variee","decontracte_service","amical","tables"]],[66,"Le Kiosque Verd Paradis","Bar nature","Quartier Arceaux, 34000 Montpellier",1,["terrasse","afterwork","happy_hour","cafe","arceaux","prix_2","couples","groupe_petit","afterwork_parfait","solo","rendez_vous","le_sunset","calme_sonore","modere","espace_jeux_exterieur","vue_degagee","vue_ville","jardin","romantique","calme","convivial","decontracte","cocktails_signature","bieres_artisanales","craft","sans_alcool","mocktails","the","planches","tapas","vegetarien","burgers","snacking","matin","midi","apres_midi","soir","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","au_comptoir","tables"]],[67,"Madrediosa","Bar lgbtqia+","5 rue Belmont, 34000 Montpellier",0.3,["terrasse","afterwork","happy_hour","bar_bieres","bar_cocktails","cafe","beaux_arts","prix_2","couples","groupe_petit","groupe_moyen","lgbtqia","modere","anime_sonore","karaoke","stand_up","dj_set","quiz","cosy","tendance","festif","anime","convivial","branche","decontracte","underground","cocktails_signature","vins_naturels","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","shots","the","planches","tapas","vegan","vegetarien","burgers","pizzas","snacking","apres_midi","terrasse_ombragee","18_25","25_35","tous_ages","etudiants","electro","disco","variee","decontracte_service","amical","bancs","tables","plain_pied","toilettes_pmr"]],[68,"La Maison Fleurie","Bar à cocktails","rue des soeurs noires Montpellier",0.7,["terrasse","afterwork","bar_cocktails","cafe","ecusson","prix_2","couples","groupe_petit","afterwork_parfait","rendez_vous","calme_sonore","modere","cosy","tendance","calme","convivial","branche","cocktails_signature","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","the","tapas","snacking","terrasse_ombragee","18_25","25_35","35_50","tous_ages","etudiants","lounge_music","amical","tables"]],[69,"Les Marchands","Bar à vin","8 Place Alexandre Laissac, 34000 Montpellier",0.5,["terrasse","bar_vins","cafe","ecusson","gare","prix_2","couples","groupe_petit","afterwork_parfait","solo","rendez_vous","calme_sonore","modere","cosy","calme","convivial","decontracte","vins_naturels","the","carte_vins_locaux","planches","tapas","carte_complete","snacking","25_35","35_50","50_plus","tous_ages","decontracte_service","amical","attentionne","tables","plain_pied"]],[70,"Le Mas de Couran","Restaurant","Chemin de Soriech, 34970 Lattes",4,["boite_club","dancefloor","festif","dj_set","lattes","plage","terrasse_ensoleillee","brasserie","bar_cocktails","prix_2","bar_dansant"]],[71,"Mas du Cheval","Bar dansant","Avenue de l'Agau, 34970 Lattes",3.5,["terrasse","parking","bar_cocktails","bar_dansant","lattes","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","anniversaire","anime_sonore","tres_bruyant","dj_set","dancefloor","festif","anime","branche","chic","cocktails_signature","craft","whiskies","rhum","gins","sans_alcool","mocktails","spiritueux","planches","tapas","snacking","terrasse_ombragee","25_35","35_50","tous_ages","pop","variete","latino","disco","variee","decontracte_service","au_comptoir","mange_debout","plain_pied","toilettes_pmr"]],[72,"Le Mas du Rou","Bar dansant","Lieu dit Mas de Rou, 34160 Castries",7,["bar_cocktails","bar_dansant","lattes","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","anniversaire","modere","anime_sonore","tres_bruyant","dj_set","dancefloor","festif","anime","branche","cocktails_signature","craft","whiskies","rhum","gins","sans_alcool","mocktails","planches","tapas","snacking","terrasse_ombragee","25_35","35_50","50_plus","tous_ages","pop","variete","disco","variee","decontracte_service","mange_debout","rampe","toilettes_pmr"]],[73,"Le Melice","Bar-restaurant","216 Rue Elie Wiesel, 34000 Montpellier",2.2,["terrasse","bar_cocktails","brasserie","port_marianne","prix_2","couples","groupe_petit","groupe_moyen","le_sunset","vue_degagee","romantique","chic","cocktails_signature","carte_complete","brunch","midi","apres_midi","terrasse_ensoleillee"]],[74,"Mi Barrio","Bar latino","Rue du Plan d'Agde, 34000 Montpellier",0.4,["latino","bar_cocktails","ecusson","festif","tapas","prix_2"]],[75,"Le Milk Club","Club","Rue Ferdinand Fabre, 34000 Montpellier",1,["boite_club","dancefloor","dj_set","festif","electro","prix_2"]],[76,"Le Mio Bar","Bar à cocktails","11 Rue des Balances, 34000 Montpellier",0.4,["bar_cocktails","lounge","ecusson","prix_2","cocktails_signature"]],[77,"Le Miranov","Rooftop","455 Avenue du Professeur Antonin Balmès, 34000 Montpellier",2.5,["terrasse","afterwork","happy_hour","bar_cocktails","rooftop","rives_lez","prix_2","couples","groupe_petit","afterwork_parfait","rendez_vous","le_sunset","calme_sonore","concerts","cosy","calme","convivial","chic","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","cafe","the","planches","tapas","vegetarien","snacking","apres_midi","soir","terrasse_ensoleillee","25_35","35_50","50_plus","tous_ages","business","jazz","lounge_music","attentionne","mange_debout","ascenseur","toilettes_pmr"]],[78,"Les momes","Bar festif","Place du marché aux fleurs Montpellier",0.6,["terrasse","bar_dansant","ecusson","prix_2","couples","groupe_petit","groupe_moyen","evenements_prives","anniversaire","rendez_vous","anime_sonore","tres_bruyant","dancefloor","tendance","festif","anime","convivial","branche","chic","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","shots","planches","tapas","carte_complete","menus","snacking","terrasse_ombragee","18_25","25_35","35_50","electro","variete","disco","mange_debout","tables","rampe"]],[79,"Le Moom","night club","3 Rue Collot, 34000 Montpellier",3.5,["boite_club","ecusson","comedie","prix_2","anime_sonore","tres_bruyant","dancefloor","festif","anime","branche","cocktails_signature","whiskies","rhum","gins","sans_alcool","18_25","25_35","35_50","electro","variee","decontracte_service"]],[80,"Le Mosquito","Bar latino","13 Rue de Ratte, 34000 Montpellier",0.4,["bar_cocktails","bar_dansant","ecusson","prix_2","groupe_petit","groupe_moyen","modere","anime_sonore","cours_de_salsa","dancefloor","festif","anime","convivial","cocktails_signature","bieres_artisanales","craft","planches","tapas","snacking","18_25","25_35","tous_ages","latino","decontracte_service","mange_debout"]],[81,"La Muchacha","Bar latino","Marché du lez, 34000 Montpellier",3,["terrasse","afterwork","happy_hour","bar_cocktails","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","afterwork_parfait","anniversaire","rendez_vous","modere","anime_sonore","tres_bruyant","dj_set","dancefloor","festif","anime","convivial","branche","chic","cocktails_signature","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","planches","tapas","vegetarien","snacking","soir","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","pop","electro","variete","latino","disco","variee","decontracte_service","mange_debout","tables","ascenseur","toilettes_pmr"]],[82,"Le Mustang","Bar américain","2 Pl. Castellane, 34000 Montpellier",0.4,["terrasse","afterwork","happy_hour","bar_cocktails","ecusson","prix_1","prix_2","couples","groupe_petit","groupe_moyen","afterwork_parfait","rendez_vous","modere","anime_sonore","tres_bruyant","tendance","festif","anime","convivial","branche","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","sans_alcool","mocktails","shots","the","snacking","terrasse_ombragee","18_25","25_35","35_50","tous_ages","etudiants","rock","pop","variete","variee","decontracte_service","amical","rapide","mange_debout","tables"]],[83,"Ninkasi","Resto-bar","Place Pablo Picasso, 34000 Montpellier",1.8,["terrasse","afterwork","happy_hour","bar_bieres","brasserie","port_marianne","prix_2","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","afterwork_parfait","anniversaire","modere","anime_sonore","tres_bruyant","karaoke","concerts","quiz","retransmissions","convivial","bieres_artisanales","carte_complete","18_25","25_35","35_50","tous_ages","etudiants","rock","pop","variete","variee","decontracte_service","au_comptoir","tables","plain_pied","toilettes_pmr"]],[84,"La Notte","Bar à vin","Marché du Lez - rooftop 34000 Montpellier",3,["terrasse","bar_cocktails","rooftop","bar_dansant","prix_2","couples","groupe_petit","groupe_moyen","groupe_grand","evenements_prives","anniversaire","rendez_vous","modere","anime_sonore","tres_bruyant","tendance","festif","anime","branche","chic","cocktails_signature","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","planches","tapas","pizzas","snacking","18_25","25_35","electro","variee","canapes","mange_debout","tables","ascenseur","toilettes_pmr"]],[85,"Le Novelty","Bar","Rue de Verdun, 34000 Montpellier",0.8,["terrasse","afterwork","happy_hour","bar_bieres","cafe","ecusson","prix_1","prix_2","groupe_petit","groupe_moyen","groupe_grand","afterwork_parfait","rendez_vous","modere","anime_sonore","tres_bruyant","festif","anime","convivial","branche","cocktails_signature","craft","whiskies","rhum","gins","sans_alcool","shots","the","terrasse_ombragee","18_25","25_35","decontracte_service","amical","rapide","tables","plain_pied"]],[86,"Le O'Sullivan","Pub irlandais","Boulevard du Jeu de Paume, 34000 Montpellier",0.3,["pub","bar_bieres","sport_tv","comedie","festif","prix_2"]],[87,"Le Palace","Bar à pastis","Montpellier, 34000",0.5,["terrasse","afterwork","tv","happy_hour","sport_tv","cafe","ecusson","prix_1","prix_2","groupe_petit","groupe_moyen","afterwork_parfait","rendez_vous","calme_sonore","modere","dj_set","retransmissions","babyfoot","flechettes","calme","anime","convivial","branche","craft","whiskies","rhum","gins","sans_alcool","the","pizzas","apres_midi","terrasse_ensoleillee","terrasse_ombragee","18_25","25_35","35_50","50_plus","tous_ages","etudiants","variee","decontracte_service","au_comptoir","tables","plain_pied","toilettes_pmr"]],[88,"La Pampa Sauvage","Bar","2400 Route de Pérols, 34970 Lattes",5,["bar_cocktails","bar_dansant","prix_2","vue_mer","jardin","tendance","romantique","anime","convivial","branche","chic","intime","cocktails_signature","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","shots","cafe","the","planches","tapas","vegetarien","carte_complete","menus","brunch","snacking","matin","apres_midi","soir","terrasse_ensoleillee","25_35","35_50","50_plus","tous_ages","business","electro","variete","disco","au_comptoir","mange_debout","tables","plain_pied","toilettes_pmr"]],[89,"Le Panama","Night Club","Rue de la République, 34000 Montpellier",0.5,["boite_club","dancefloor","dj_set","chic","festif","prix_2"]],[90,"Le Parfum","Bar à cocktails","55 Rue de la Cavalerie, 34000 Montpellier",1,["bar_cocktails","cocktails_signature","cosy","chic","romantique","prix_2"]],[91,"The Peacock","bar à cocktail","5 Rue Durand, 34000 Montpellier",0.4,["bar_cocktails","lounge","ecusson","prix_2","couples","groupe_petit","afterwork_parfait","rendez_vous","calme_sonore","modere","calme","anime","convivial","cocktails_signature","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux"]],[92,"Plein Sud","Bar restaurant","Port Marianne, 34000 Montpellier",2,["terrasse","bar_vins","cave_vin","ecusson","comedie","prix_2","couples","groupe_petit","afterwork_parfait","rendez_vous","silencieux","calme_sonore","cosy","calme","decontracte","intime","vins_naturels","cafe","the","carte_vins_locaux","carte_complete","menus","apres_midi","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","etudiants","business","lounge_music","decontracte_service","amical","tables"]],[93,"Popular Brewing","Brewpub","14 rue Pila Saint Gely, 34000 Montpellier",0.2,["terrasse","jeux","ecusson","bar_bieres","rock","indie","convivial","cosy","decontracte","jeux_societe","sans_alcool","vins_naturels","amical","bieres_artisanales","attentionne","prix_2"]],[94,"Pousse Pas Mémée Dans La Vigne","Bar à vin","10 Rue des Étuves, 34000 Montpellier",0.5,["terrasse","bar_vins","ecusson","comedie","prix_2","groupe_petit","groupe_moyen","calme_sonore","modere","degustation","cosy","calme","convivial","intime","vins_naturels","cafe","the","carte_vins_locaux","planches","matin","midi","apres_midi","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","business","decontracte_service","amical","attentionne","mange_debout","tables"]],[95,"Le Rebuffy","Bar chill","3 Rue Rebuffy, 34000 Montpellier",0.3,["terrasse","bar_bieres","cafe","ecusson","prix_1","prix_2","groupe_petit","afterwork_parfait","modere","anime_sonore","calme","anime","convivial","branche","decontracte","cocktails_signature","vins_naturels","bieres_artisanales","craft","sans_alcool","terrasse_ombragee","18_25","etudiants","variete","decontracte_service","amical","rapide","tables"]],[96,"Le Redline","Bar comédie club","5 rue des Teissiers, 34000 Montpellier",0.8,["rock","concerts","underground","festif","metal","branche","sans_alcool","karaoke","cosy","hip_hop","convivial","vins_naturels","amical","lounge","comptoir","tables","decontracte","pop","stand_up","scene_ouverte","climatise","bieres_artisanales","ecusson","prix_2"]],[99,"Le Réservoir","Bar à bières","55 Rue de Montels Saint-Pierre, 34070 Montpellier",2,["terrasse","parking","afterwork","happy_hour","bar_bieres","brasserie","guinguette","prix_2","groupe_petit","groupe_moyen","groupe_grand","afterwork_parfait","modere","anime_sonore","karaoke","dj_set","concerts","quiz","jeux","anime","convivial","underground","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","sans_alcool","cafe","the","planches","burgers","carte_complete","pizzas","snacking","apres_midi","terrasse_ensoleillee","18_25","25_35","35_50","50_plus","tous_ages","etudiants","rock","variete","variee","decontracte_service","amical","au_comptoir","bancs","mange_debout","tables","plain_pied","toilettes_pmr"]],[97,"Le Rhum Runner","Bar à rhum","Rue des Trésoriers de France, 34000 Montpellier",0.4,["rhum","bar_cocktails","ecusson","festif","tropical","prix_2"]],[98,"Le Rockstore","Bar Rock / Concert","20 Rue de Verdun, 34000 Montpellier",0.8,["bar_bieres","boite_club","bar_dansant","ecusson","comedie","gare","prix_1","prix_2","groupe_petit","groupe_moyen","groupe_grand","tres_bruyant","open_mic","dj_set","concerts","festif","branche","underground","craft","whiskies","rhum","gins","sans_alcool","18_25","25_35","35_50","50_plus","tous_ages","rock","electro","techno","metal","variee","au_comptoir"]],[100,"Le Saint Roch","Bar","Quartier Saint-Roch, 34000 Montpellier",0.6,["terrasse","afterwork","bar_bieres","cafe","ecusson","prix_1","prix_2","couples","groupe_petit","afterwork_parfait","rendez_vous","calme_sonore","modere","karaoke","babyfoot","flechettes","convivial","decontracte","bieres_artisanales","craft","whiskies","rhum","gins","prosecco","sans_alcool","mocktails","spiritueux","the","apres_midi","terrasse_ensoleillee","25_35","35_50","50_plus","tous_ages","rock","mange_debout","tables"]],[101,"Le Secco","Resto bar","Rue de l'Aiguillerie, 34000 Montpellier",0.5,["terrasse","bar_vins","ecusson","prix_2","couples","groupe_petit","rendez_vous","calme_sonore","modere","karaoke","cosy","festif","convivial","vins_naturels","prosecco","carte_vins_locaux","planches","carte_complete","menus","brunch","terrasse_ombragee","25_35","35_50","50_plus","tous_ages","variete","disco","variee","decontracte_service","amical","attentionne","tables","plain_pied","toilettes_pmr"]],[102,"The Shakespeare","Pub anglais","Rue de la Merci, 34000 Montpellier",0.4,["terrasse","wifi","bar_bieres","pub","ecusson","prix_2","quiz","jeux","anime","convivial","bieres_artisanales","craft","whiskies","rhum","gins","cafe","the"]],[103,"Le Smash Bar","Bar à cocktails","Rue du Petit Saint-Jean, 34000 Montpellier",0.5,["bar_cocktails","cocktails_signature","ecusson","festif","tendance","prix_2"]],[104,"Le St Roch","Bar à tapas","22 Rue du Petit Saint-Jean, 34000 Montpellier",0.4,["terrasse","afterwork","tv","bar_bieres","cafe","ecusson","prix_1","prix_2","couples","groupe_petit","afterwork_parfait","rendez_vous","modere","karaoke","retransmissions","babyfoot","flechettes","anime","convivial","decontracte","bieres_artisanales","craft","whiskies","rhum","gins","sans_alcool","spiritueux","the","tapas","terrasse_ombragee","25_35","35_50","50_plus","tous_ages","etudiants","decontracte_service","amical","tables","plain_pied"]],[105,"Les Super Vedettes","Bar concert","4 Place des Beaux-Arts, 34000 Montpellier",1,["terrasse","afterwork","tv","bar_bieres","sport_tv","cafe","beaux_arts","prix_1","prix_2","groupe_petit","groupe_moyen","afterwork_parfait","rendez_vous","modere","concerts","festif","alternatif","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","the","carte_complete","menus","terrasse_ombragee","25_35","35_50","50_plus","tous_ages","etudiants","rock","variete","variee","decontracte_service","amical","tables"]],[106,"Le Tarbrew","Bar à bières","20 Rue du Docteur Pezat, 34000 Montpellier",1.3,["terrasse","afterwork","happy_hour","bar_bieres","pub","brasserie","cafe","hopitaux_fac","prix_2","groupe_petit","groupe_moyen","groupe_grand","afterwork_parfait","modere","anime_sonore","tres_bruyant","karaoke","quiz","flechettes","jeux","festif","anime","convivial","branche","bieres_artisanales","bieres_locales","craft","whiskies","rhum","gins","sans_alcool","the","terrasse_ombragee","18_25","25_35","etudiants","rock","variee","decontracte_service","amical","au_comptoir","tables"]],[107,"La Terraza","Bar terrasse","rue du Levant, 34280 La Grande-Motte",0.1,["terrasse","bar_cocktails","rooftop","bar_dansant","comedie","prix_2","dj_set","parfait_pour_le_sunset","vue_degagee","vue_mer","tendance","festif","branche","chic","cocktails_signature","snacking","apres_midi","soir","terrasse_ensoleillee","18_25","25_35","electro","au_comptoir","mange_debout","ascenseur"]],[108,"Le Times","Pub","Rue de la Loge, 34000 Montpellier",0.3,["pub","bar_bieres","ecusson","sport_tv","convivial","prix_2"]],[109,"Le Toit Toit Mon Toit","Rooftop bar","Antigone, 34000 Montpellier",1.5,["rooftop","vue_ville","terrasse_ensoleillee","bar_cocktails","chic","prix_2"]],[112,"Le Trèfle Rouge","Bar à jeux","891 Allée de la Calade, 34970 Lattes",5.2,["lattes","jeux_societe","billard","flechettes","bar_cocktails","cocktails_signature","bieres_artisanales","convivial","decontracte","groupe_moyen","groupe_grand","terrasse","prix_1"]],[110,"Le Trinque Fougasse","Bar à vin","1 Rue de la Galéra, 34000 Montpellier",1.2,["bar_vins","tapas","terrasse_ensoleillee","port_marianne","vins_naturels","planches","prix_2"]],[111,"Le Triskell","Bar breton","Place Candolle, 34000 Montpellier",0.5,["terrasse","ecusson","bar_bieres","cafe","rock","convivial","cosy","calme","techno","climatise","sans_alcool","vins_naturels","amical","snacking","terrasse_ensoleillee","cocktails_signature","bieres_artisanales","billard","shots","prix_2"]],[113,"Le Tub","Bar à  cocktails","6 Rue du Petit Scel, 34000 Montpellier",0.5,["ecusson","bar_cocktails","speakeasy","cosy","tendance","romantique","calme","convivial","chic","calme_sonore","modere","couples","groupe_petit","rendez_vous","cocktails_signature","whiskies","rhum","gins","mocktails","tapas","snacking","25_35","35_50","tous_ages","lounge_music","electro","cours_creatifs","attentionne","mange_debout","tables","comptoir","prix_2"]],[114,"Le V&B","Bar à bières","9 Allée du Levant, 34970 Lattes",4,["bar_bieres","bieres_artisanales","planches","convivial","prix_2"]],[115,"Le Verre à Soi","Bar à  vin","17 Rue Saint-Guilhem, 34000 Montpellier",0.6,["bar_vins","ecusson","prix_2","cosy","cocktails_signature","vins_naturels","carte_vins_locaux","planches","25_35","35_50","50_plus","tous_ages","business","lounge_music","attentionne","tables"]],[116,"Le Vertigo Rooftop","Rooftop","Pullman Montpellier Centre, 34000 Montpellier",0.5,["antigone","rooftop","cocktails_signature","chic","tendance","terrasse","terrasse_ensoleillee","le_sunset","couples","romantique","prix_2","vue_degagee"]],[117,"Le VR à Vin","Bar à vin","468 Rue de la Croix Verte, 34090 Montpellier",2.8,["bar_vins","boutonnet","prix_2","cosy"]],[118,"Le Zèbre Bleu","Bar musical","Lieu‑dit La Calade, Route de Palavas, 34970 Lattes",3.5,["lattes","bar_cocktails","brasserie","bar_dansant","festif","anime","convivial","chic","terrasse","parking","anime_sonore","tres_bruyant","groupe_petit","groupe_moyen","groupe_grand","anniversaire","craft","whiskies","rhum","gins","sans_alcool","spiritueux","planches","tapas","snacking","25_35","35_50","50_plus","variete","disco","rap","variee","dj_set","decontracte_service","mange_debout","plain_pied","toilettes_pmr","prix_2"]]];
+const CATS = [
+ ["quartier","Quartier",{ecusson:"Écusson",comedie:"Comédie",antigone:"Antigone",beaux_arts:"Beaux-Arts",boutonnet:"Boutonnet",gare:"Gare",figuerolles:"Figuerolles",arceaux:"Arceaux",hopitaux_fac:"Hôpitaux-Facultés",port_marianne:"Port Marianne",rives_lez:"Rives du Lez",lattes:"Lattes",plage:"Plage"}],
+ ["type","Type de lieu",{bar_cocktails:"Bar à cocktails",bar_bieres:"Bar à bières",bar_vins:"Bar à vins",cave_vin:"Cave à vin",pub:"Pub",brasserie:"Brasserie",cafe:"Café",guinguette:"Guinguette",speakeasy:"Speakeasy",rooftop:"Rooftop",lounge:"Lounge",bar_dansant:"Bar dansant",boite_club:"Club"}],
+ ["ambiance","Ambiance",{convivial:"Conviviale",festif:"Festive",anime:"Animée",cosy:"Cosy",calme:"Calme",decontracte:"Décontractée",tendance:"Tendance",branche:"Branchée",chic:"Chic",romantique:"Romantique",intime:"Intime",alternatif:"Alternative",underground:"Underground",tropical:"Tropicale",familial:"Familiale",lgbtqia:"LGBTQIA+ friendly",decoration_vintage:"Déco vintage",galerie_art:"Galerie d'art"}],
+ ["pour","Parfait pour",{afterwork:"Afterwork",couples:"En couple",rendez_vous:"Un rendez-vous",solo:"Venir seul·e",groupe_petit:"Petit groupe",groupe_moyen:"Groupe de 5 à 10",groupe_grand:"Grand groupe",anniversaire:"Un anniversaire",evenements_prives:"Privatiser",famille_enfants:"En famille",le_sunset:"Le coucher de soleil"}],
+ ["boire","Ce qu'on boit",{cocktails_signature:"Cocktails maison",mocktails:"Mocktails",sans_alcool:"Sans alcool",bieres_artisanales:"Bières artisanales",bieres_locales:"Bières locales",craft:"Craft",vins_naturels:"Vins nature",carte_vins_locaux:"Vins locaux",prosecco:"Prosecco",whiskies:"Whiskies",rhum:"Rhums",gins:"Gins",spiritueux:"Spiritueux",shots:"Shots",the:"Thé"}],
+ ["manger","À manger",{planches:"Planches",tapas:"Tapas",snacking:"Grignotage",burgers:"Burgers",pizzas:"Pizzas",brunch:"Brunch",carte_complete:"Carte complète",menus:"Menus",vegetarien:"Végétarien",vegan:"Végan"}],
+ ["events","Animations",{happy_hour:"Happy hour",concerts:"Concerts",dj_set:"DJ set",dancefloor:"Piste de danse",karaoke:"Karaoké",quiz:"Quiz",stand_up:"Stand-up",open_mic:"Open mic",scene_ouverte:"Scène ouverte",soirees_musicales:"Soirées musicales",retransmissions:"Retransmissions sport",degustation:"Dégustations",cours_creatifs:"Ateliers créatifs",cours_de_brassage:"Atelier brassage",cours_de_salsa:"Cours de salsa"}],
+ ["jeux","Jeux et équipements",{jeux:"Jeux",jeux_societe:"Jeux de société",jeux_video:"Jeux vidéo",billard:"Billard",babyfoot:"Baby-foot",flechettes:"Fléchettes",petanque:"Pétanque",espace_jeux_exterieur:"Jeux en extérieur",sport_tv:"Sport à la TV",tv:"Écrans TV",wifi:"Wi-Fi",climatise:"Climatisé",parking:"Parking"}],
+ ["dehors","Terrasse et vue",{terrasse:"Terrasse",terrasse_ensoleillee:"Terrasse au soleil",terrasse_ombragee:"Terrasse ombragée",jardin:"Jardin",vue_ville:"Vue sur la ville",vue_degagee:"Vue dégagée",vue_mer:"Vue mer"}],
+ ["musique","Musique",{rock:"Rock",pop:"Pop",electro:"Électro",techno:"Techno",hip_hop:"Hip-hop",rap:"Rap",indie:"Indie",metal:"Metal",jazz:"Jazz",disco:"Disco",latino:"Latino",variete:"Variété",variee:"Un peu de tout",lounge_music:"Lounge"}],
+ ["son","Niveau sonore",{silencieux:"Silencieux",calme_sonore:"Calme",modere:"Modéré",anime_sonore:"Animé",tres_bruyant:"Très bruyant"}],
+ ["moment","Moment",{matin:"Le matin",midi:"Le midi",apres_midi:"L'après-midi",soir:"Le soir"}],
+ ["public","Clientèle",{"18_25":"18-25 ans","25_35":"25-35 ans","35_50":"35-50 ans","50_plus":"50 ans et plus",tous_ages:"Tous âges",etudiants:"Étudiants",business:"Business"}],
+ ["service","Service",{decontracte_service:"Décontracté",amical:"Amical",attentionne:"Attentionné",rapide:"Rapide"}],
+ ["assise","Où s'asseoir",{tables:"Tables",comptoir:"Comptoir",mange_debout:"Mange-debout",canapes:"Canapés",bancs:"Bancs",poufs:"Poufs"}],
+ ["pmr","Accessibilité",{plain_pied:"De plain-pied",rampe:"Rampe d'accès",ascenseur:"Ascenseur",toilettes_pmr:"Toilettes adaptées"}],
+ ["prix","Budget",{prix_1:"Petit budget (€)",prix_2:"Moyen (€€)"}]
+];
+const ALIAS={parfait_pour_le_sunset:"le_sunset",festif_ambiance:"festif",afterwork_ambiance:"afterwork",afterwork_parfait:"afterwork",rampe_acces:"rampe",au_comptoir:"comptoir"};
+const LAB={},CAT={};
+CATS.forEach(([k,,o])=>Object.entries(o).forEach(([id,l])=>{LAB[id]=l;CAT[id]=k}));
+const PMR=Object.keys(CATS.find(c=>c[0]==="pmr")[2]);
+const norm=f=>[...new Set((f||[]).map(t=>ALIAS[t]||t))];
+function mk(r){
+  const tags=norm(r.features).filter(t=>LAB[t]);
+  const q=tags.find(t=>CAT[t]==="quartier");
+  return {id:r.id,name:r.name,type:r.type,address:r.address,distance:+r.distance||0,tags,quartier:q?LAB[q]:"",
+    price:tags.includes("prix_1")&&!tags.includes("prix_2")?"€":"€€",
+    pmr:tags.some(t=>PMR.includes(t)),
+    hay:(r.name+" "+r.type+" "+r.address+" "+tags.map(t=>LAB[t]).join(" ")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")};
+}
+const BASE=RAW.map(([id,name,type,address,distance,features])=>({id,name,type,address,distance,features}));
+const MOODS=[["terrasse","Terrasse"],["cocktails_signature","Cocktails maison"],["bieres_artisanales","Bières artisanales"],["calme","Au calme"],["festif","Ça bouge"],["concerts","Concerts"],["rooftop","Rooftop"],["le_sunset","Sunset"],["prix_1","Petit budget"],["plain_pied","Accessible"],["vins_naturels","Vins nature"],["jeux","Jeux"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let rawBars=store.get("soif_admin_bars",null)||BASE;
+if(!Array.isArray(rawBars))rawBars=BASE;
+let bars=rawBars.map(mk);
+let sel=new Set(store.get("soif_sel",[])),favs=new Set(store.get("soif_favs",[])),onlyFav=false,pick=null,editId=null,eSel=new Set();
+const ic={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M8 12h8M13 8l4 4-4 4"/><path d="M5 5v14"/></svg>',
+ info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'};
+
+function matches(b){
+  if(onlyFav&&!favs.has(b.id))return false;
+  const q=$("#q").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  if(q&&!q.split(/\s+/).every(w=>b.hay.includes(w)))return false;
+  const by={};sel.forEach(t=>(by[CAT[t]]=by[CAT[t]]||[]).push(t));
+  return Object.values(by).every(g=>g.some(t=>b.tags.includes(t)));
+}
+const SH={};bars.forEach(b=>SH[b.id]=Math.random());
+const sorters={mix:(a,b)=>(SH[a.id]??1)-(SH[b.id]??1),near:(a,b)=>a.distance-b.distance,az:(a,b)=>a.name.replace(/^(Le |La |Les |L'|The |Un |Chez )/i,"").localeCompare(b.name.replace(/^(Le |La |Les |L'|The |Un |Chez )/i,""),"fr"),rich:(a,b)=>b.tags.length-a.tags.length};
+function list(){return bars.filter(matches).sort(sorters[$("#sort").value])}
+
+function mapsUrl(b){
+  let a=b.address.trim();
+  if(!/montpellier|lattes|palavas|castries|grande-motte|p[ée]rols|castelnau/i.test(a))a+=", Montpellier";
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(b.name+" "+a);
+}
+function card(b){
+  const show=b.tags.filter(t=>!["quartier","prix","public","service","assise","son"].includes(CAT[t])).slice(0,5);
+  const maps=mapsUrl(b);
+  return `<article class="card${pick===b.id?" pick":""}" id="b${b.id}">
+   <div class="top"><div><button class="name" data-open="${b.id}">${esc(b.name)}</button>
+   <div class="meta">${esc(b.type)}${b.quartier?` · <span class="q">${esc(b.quartier)}</span>`:""} · ${b.price} · ${b.distance} km</div></div>
+   <button class="fav" data-fav="${b.id}" aria-pressed="${favs.has(b.id)}" aria-label="Favori">${ic.heart}</button></div>
+   <div class="chips">${b.pmr?'<span class="chip pmr">Accessible</span>':""}${show.map(t=>`<span class="chip">${esc(LAB[t])}</span>`).join("")}</div>
+   <div class="acts"><button class="act" data-open="${b.id}">${ic.info}Fiche</button>
+   <a class="act" href="${maps}" target="_blank" rel="noopener">${ic.pin}Y aller</a>
+   <button class="act" data-share="${b.id}">${ic.share}Partager</button></div></article>`;
+}
+function render(){
+  const L=list();
+  $("#grid").innerHTML=L.length?L.map(card).join(""):`<div class="empty"><b>Aucun bar ne coche tout ça</b>Retire un filtre ou deux, ou laisse-toi surprendre.<br><br><button class="btn main" id="clearAll2">Tout effacer</button></div>`;
+  $("#total").textContent=L.length;
+  $("#res").textContent=L.length+(L.length>1?" bars":" bar")+(sel.size||$("#q").value?" correspondent à ta recherche":" à Montpellier et autour");
+  $("#seeRes").textContent=L.length?`Voir les ${L.length} bar${L.length>1?"s":""}`:"Aucun résultat";
+  $("#nF").hidden=!sel.size;$("#nF").textContent=sel.size;
+  $("#active").innerHTML=[...sel].map(t=>`<button class="pill" data-rm="${t}">${esc(LAB[t])}<b>×</b></button>`).join("")+(sel.size?'<button class="clear" id="clearAll">Tout effacer</button>':"");
+  document.querySelectorAll(".mood").forEach(m=>m.setAttribute("aria-pressed",sel.has(m.dataset.t)));
+  document.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",sel.has(o.dataset.t)));
+  document.querySelectorAll("summary .n").forEach(n=>{const k=n.dataset.c,c=[...sel].filter(t=>CAT[t]===k).length;n.textContent=c?c+" choisi"+(c>1?"s":""):""});
+  store.set("soif_sel",[...sel]);
+}
+function buildFilters(){
+  $("#moods").innerHTML=MOODS.map(([t,l])=>`<button class="mood" data-t="${t}" aria-pressed="false">${esc(l)}</button>`).join("");
+  $("#fBody").innerHTML=CATS.map(([k,title,o],i)=>{
+    const opts=Object.entries(o).map(([id,l])=>[id,l,bars.filter(b=>b.tags.includes(id)).length]).filter(x=>x[2]);
+    return `<details${i<3?" open":""}><summary>${esc(title)}<span class="n" data-c="${k}"></span></summary><div class="opts">${opts.map(([id,l,n])=>`<button class="opt" data-t="${id}" aria-pressed="false">${esc(l)}<small>${n}</small></button>`).join("")}</div></details>`}).join("");
+}
+function toggle(t){if(!sel.has(t))track("filter_used",{filter:t});sel.has(t)?sel.delete(t):sel.add(t);pick=null;render()}
+function openSheet(id){document.getElementById("layer").className="open";document.querySelectorAll(".sheet").forEach(s=>s.classList.toggle("on",s.id===id))}
+function close(){document.getElementById("layer").className="";document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"))}
+function detail(id){
+  const b=bars.find(x=>x.id==id);$("#dName").textContent=b.name;track("view_bar",{bar:b.name});
+  const groups=CATS.map(([k,title])=>[title,b.tags.filter(t=>CAT[t]===k)]).filter(g=>g[1].length);
+  const maps=mapsUrl(b);
+  $("#dBody").innerHTML=`<div class="meta">${esc(b.type)} · ${b.price} · ${b.distance} km du centre</div><p class="addr">${esc(b.address)}</p>
+   <div class="bar"><a class="btn main" href="${maps}" target="_blank" rel="noopener">${ic.pin}Y aller</a><button class="btn" data-share="${b.id}">${ic.share}Partager</button><button class="btn" data-fav="${b.id}" aria-pressed="${favs.has(b.id)}">${ic.heart}Favori</button></div>
+   ${b.pmr?"":'<p class="note">Pas encore d\'information sur l\'accessibilité pour ce lieu.</p>'}
+   <div class="dg">${groups.map(([t,g])=>`<h3>${esc(t)}</h3><div class="chips">${g.map(x=>`<span class="chip${CAT[x]==="pmr"?" pmr":""}">${esc(LAB[x])}</span>`).join("")}</div>`).join("")}</div>`;
+  openSheet("dSheet");
+}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
+async function share(id){
+  const b=bars.find(x=>x.id==id),txt=`${b.name} — ${b.address}. Trouvé sur SOIF : https://soif-recherche-ton-bar.vercel.app`;
+  track("share",{bar:b.name});
+  try{await navigator.clipboard.writeText(txt);toast("Adresse copiée, colle-la à tes amis")}catch(e){toast(txt)}
+}
+document.addEventListener("click",e=>{
+  const g=k=>e.target.closest("["+k+"]");let el;
+  if(el=g("data-t"))return toggle(el.dataset.t);
+  if(el=g("data-rm"))return toggle(el.dataset.rm);
+  if(el=g("data-fav")){const id=+el.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set("soif_favs",[...favs]);document.querySelectorAll(`[data-fav="${id}"]`).forEach(x=>x.setAttribute("aria-pressed",favs.has(id)));toast(favs.has(id)?"Ajouté à tes favoris":"Retiré des favoris");if(favs.has(id))track("add_favorite",{bar:(bars.find(x=>x.id===id)||{}).name});if(onlyFav)render();return}
+  if(el=g("data-open"))return detail(el.dataset.open);
+  if(el=g("data-share"))return share(el.dataset.share);
+  if(el=e.target.closest('a[href*="google.com/maps"]')){const c=el.closest("[id^=b]");track("open_maps",{bar:c?c.querySelector(".name").textContent:$("#dName").textContent});return}
+  if(el=g("data-os"))return setOS(el.dataset.os);
+  if(el=g("data-e")){const t=el.dataset.e;eSel.has(t)?eSel.delete(t):eSel.add(t);el.setAttribute("aria-pressed",eSel.has(t));return}
+  if(el=g("data-edit"))return openEdit(+el.dataset.edit);
+  if(el=g("data-del")){
+    if(!el.classList.contains("sure")){el.classList.add("sure");el.textContent="Confirmer ?";setTimeout(()=>{el.classList.remove("sure");el.textContent="Supprimer"},4000);return}
+    const id=+el.dataset.del,b=rawBars.find(x=>x.id===id);rawBars=rawBars.filter(x=>x.id!==id);commit();toast("« "+b.name+" » supprimé");return}
+  if(g("data-close")||e.target.id==="scrim")return close();
+  if(e.target.closest("#clearAll,#clearAll2,#reset")){sel.clear();$("#q").value="";pick=null;render()}
+});
+$("#openF").onclick=()=>openSheet("fSheet");
+let qT;$("#q").oninput=()=>{pick=null;render();clearTimeout(qT);qT=setTimeout(()=>{const v=$("#q").value.trim();if(v.length>1)track("search",{search_term:v,results:list().length})},1200)};
+$("#sort").onchange=render;
+$("#favs").onclick=()=>{onlyFav=!onlyFav;$("#favs").setAttribute("aria-pressed",onlyFav);if(onlyFav&&!favs.size)toast("Touche le cœur d'un bar pour l'ajouter");render()};
+$("#dice").onclick=()=>{
+  const L=list();if(!L.length)return toast("Aucun bar avec ces filtres");
+  const b=L[Math.floor(Math.random()*L.length)];pick=b.id;
+  $("#dice").classList.remove("rolling");void $("#dice").offsetWidth;$("#dice").classList.add("rolling");
+  render();const c=document.getElementById("b"+b.id);c.scrollIntoView({behavior:"smooth",block:"center"});toast("Ce soir : "+b.name);track("surprise_me",{bar:b.name});
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+/* ---------- Statistiques Google Analytics (après consentement) ---------- */
+const GA_ID="G-Q86SEH0EQJ";let gaOn=false;
+function loadGA(){if(gaOn||!/vercel\.app$|soif/i.test(location.hostname)||location.hostname.includes("claude"))return;gaOn=true;
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",GA_ID,{anonymize_ip:true});
+  const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(s)}
+function track(name,params){if(gaOn&&window.gtag)gtag("event",name,params||{})}
+function askConsent(){$("#consent").hidden=false}
+const choice=store.get("soif_consent",null);
+if(choice==="yes")loadGA();else if(choice===null)setTimeout(askConsent,3600);
+$("#cYes").onclick=()=>{store.set("soif_consent","yes");$("#consent").hidden=true;loadGA();track("page_view")};
+$("#cNo").onclick=()=>{store.set("soif_consent","no");$("#consent").hidden=true;window["ga-disable-"+GA_ID]=true;gaOn=false;
+  document.cookie.split(";").map(c=>c.split("=")[0].trim()).filter(n=>n.startsWith("_ga")).forEach(n=>{const d=location.hostname;document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=."+d});toast("C'est noté, aucune statistique")};
+$("#cookies").onclick=askConsent;
+
+/* ---------- Page d'ouverture ---------- */
+const sp=$("#splash");let spDone=false,spT;
+function enter(){if(spDone)return;spDone=true;clearTimeout(spT);sp.classList.add("out");setTimeout(()=>sp.remove(),550)}
+function clink(){try{const A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;
+  [[2637,.5],[3520,.35],[5274,.2]].forEach(([f,v],i)=>{const o=A.createOscillator(),g=A.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.012);g.gain.linearRampToValueAtTime(v*.35,t+i*.012+.005);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(A.destination);o.start(t);o.stop(t+1.5)})}catch(e){}}
+let seen=false;try{seen=sessionStorage.getItem("soif_splash")==="1";sessionStorage.setItem("soif_splash","1")}catch(e){}
+if(seen)sp.remove();else{spT=setTimeout(enter,3200);$("#glass").onclick=()=>{clink();setTimeout(enter,450)}}
+
+/* ---------- Installation ---------- */
+function setOS(os){document.querySelectorAll("[data-os]").forEach(b=>b.setAttribute("aria-selected",b.dataset.os===os));$("#osIos").hidden=os!=="ios";$("#osAndroid").hidden=os!=="android"}
+setOS(/android/i.test(navigator.userAgent)?"android":"ios");
+$("#openI").onclick=()=>{openSheet("iSheet");track("install_help")};
+let standalone=false;try{standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone}catch(e){}
+if(standalone)$("#openI").hidden=true;
+
+/* ---------- Administration ---------- */
+const CODE="1616";
+let isAdmin=false;try{isAdmin=sessionStorage.getItem("soif_admin")==="1"}catch(e){}
+function commit(){bars=rawBars.map(mk);store.set("soif_admin_bars",rawBars);buildFilters();render();renderAdmin()}
+function showAdmin(on){isAdmin=on;try{on?sessionStorage.setItem("soif_admin","1"):sessionStorage.removeItem("soif_admin")}catch(e){}
+  $("#admin").hidden=!on;$("#public").hidden=on;document.querySelector("header").hidden=on;if(on)renderAdmin();window.scrollTo(0,0)}
+$("#openA").onclick=()=>{if(isAdmin)return showAdmin(true);$("#code").value="";$("#cErr").textContent="";openSheet("cSheet");setTimeout(()=>$("#code").focus(),50)};
+$("#cForm").onsubmit=e=>{e.preventDefault();if($("#code").value===CODE){close();showAdmin(true);toast("Bienvenue dans l'espace admin")}else{$("#cErr").textContent="Code incorrect";$("#code").value=""}};
+$("#quitA").onclick=()=>showAdmin(false);
+function renderAdmin(){
+  const thin=bars.filter(b=>b.tags.length<=8).length,noP=bars.filter(b=>!b.pmr).length,mod=store.get("soif_admin_bars",null)?"Oui":"Non";
+  $("#stats").innerHTML=[[bars.length,"bars en ligne"],[thin,"fiches à compléter (8 tags ou moins)"],[noP,"sans info d'accessibilité"],[mod,"modifications non publiées"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const q=$("#aq").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const L=bars.filter(b=>!q||b.hay.includes(q)).sort(sorters.az);
+  $("#alist").innerHTML=L.map(b=>`<div class="row"><div class="who"><b>${esc(b.name)}</b><span class="meta">${esc(b.type)}${b.quartier?" · "+esc(b.quartier):""} · ${b.tags.length} tags</span><div>${b.tags.length<=8?'<span class="warn">Fiche à compléter</span>':""}${b.pmr?"":'<span class="warn">Accessibilité ?</span>'}</div></div><button class="sm" data-edit="${b.id}">Modifier</button><button class="sm del" data-del="${b.id}">Supprimer</button></div>`).join("")||'<p class="note">Aucun bar trouvé.</p>';
+}
+$("#aq").oninput=renderAdmin;
+function openEdit(id){
+  editId=id||null;const r=id?rawBars.find(x=>x.id===id):{name:"",type:"",address:"",distance:"",features:[]};
+  $("#eTitle").textContent=id?"Modifier "+r.name:"Nouveau bar";
+  $("#eName").value=r.name;$("#eType").value=r.type;$("#eAddr").value=r.address;$("#eDist").value=r.distance;$("#eErr").textContent="";
+  eSel=new Set(norm(r.features).filter(t=>LAB[t]));
+  $("#eTags").innerHTML=CATS.map(([k,title,o],i)=>`<details${i<2?" open":""}><summary>${esc(title)}</summary><div class="opts">${Object.entries(o).map(([t,l])=>`<button class="eopt" type="button" data-e="${t}" aria-pressed="${eSel.has(t)}">${esc(l)}</button>`).join("")}</div></details>`).join("");
+  openSheet("eSheet");
+}
+$("#newBar").onclick=()=>openEdit(null);
+$("#eSave").onclick=()=>{
+  const name=$("#eName").value.trim(),type=$("#eType").value.trim(),address=$("#eAddr").value.trim(),distance=parseFloat($("#eDist").value)||0;
+  if(!name||!type||!address){$("#eErr").textContent="Nom, type et adresse sont obligatoires.";return}
+  const features=[...eSel];
+  if(editId){rawBars=rawBars.map(x=>x.id===editId?{...x,name,type,address,distance,features}:x)}
+  else{const id=rawBars.reduce((m,x)=>Math.max(m,x.id),0)+1;rawBars=[...rawBars,{id,name,type,address,distance,features}]}
+  commit();close();toast(editId?"Fiche mise à jour":"Bar ajouté");
+};
+const json=()=>JSON.stringify(rawBars,null,2);
+$("#copyJson").onclick=async()=>{try{await navigator.clipboard.writeText(json());toast("bars.json copié")}catch(e){toast("Copie impossible ici, utilise Télécharger")}};
+$("#dlJson").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json()],{type:"application/json"}));a.download="bars.json";document.body.appendChild(a);a.click();a.remove();toast("Si rien ne se télécharge (dans l'aperçu), utilise Copier")};
+$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.bars)d=d.bars;if(!Array.isArray(d)||!d.every(x=>x&&x.name&&Array.isArray(x.features)))throw 0;rawBars=d.map((x,i)=>({id:+x.id||i+1,name:String(x.name),type:String(x.type||""),address:String(x.address||""),distance:+x.distance||0,features:x.features.map(String)}));commit();toast(rawBars.length+" bars importés")}catch(err){toast("Fichier non reconnu")}};rd.readAsText(f);e.target.value=""};
+$("#revert").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirmer : effacer mes modifs ?";setTimeout(()=>{delete b.dataset.sure;b.textContent="Revenir à la version publiée"},4000);return}
+  try{localStorage.removeItem("soif_admin_bars")}catch(err){}rawBars=BASE.slice();bars=rawBars.map(mk);buildFilters();render();renderAdmin();delete b.dataset.sure;b.textContent="Revenir à la version publiée";toast("Version publiée rétablie")};
+if(isAdmin)showAdmin(true);
+
+const tools=$("#tools"),hdr=document.querySelector("header");
+const io=new IntersectionObserver(([en])=>tools.classList.toggle("stuck",!en.isIntersecting));io.observe(hdr);
+buildFilters();render();
+/* Données publiées : bars.json du site (prioritaire sur la copie intégrée) */
+fetch("bars.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
+  if(!Array.isArray(d)||!d.length||!d.every(x=>x&&x.name&&Array.isArray(x.features)))return;
+  BASE.length=0;d.forEach(x=>BASE.push({id:+x.id,name:String(x.name),type:String(x.type||""),address:String(x.address||""),distance:+x.distance||0,features:x.features.map(String)}));
+  if(!store.get("soif_admin_bars",null)){rawBars=BASE;bars=rawBars.map(mk);bars.forEach(b=>{if(SH[b.id]===undefined)SH[b.id]=Math.random()});buildFilters();render();if(isAdmin)renderAdmin()}
+}).catch(()=>{});
+}
+</script>
+<script>
+// Service worker (sur le site Vercel uniquement) : permet l'installation et le mode hors ligne
+if("serviceWorker" in navigator&&location.hostname.endsWith("vercel.app")){window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(()=>{}))}
+</script>
 </body>
 </html>
